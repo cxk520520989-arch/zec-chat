@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#090B0E">
+<meta name="theme-color" content="#06080C">
 <title>PULSE · 永续合约热力雷达</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090B0E'/%3E%3Crect x='4' y='4' width='14' height='15' rx='3' fill='%231F7A65'/%3E%3Crect x='20' y='4' width='8' height='9' rx='2.5' fill='%23862E40'/%3E%3Crect x='20' y='15' width='8' height='13' rx='2.5' fill='%23184C40'/%3E%3Crect x='4' y='21' width='14' height='7' rx='2.5' fill='%2357232E'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306080C'/%3E%3Crect x='4' y='4' width='14' height='15' rx='3' fill='%23219A85'/%3E%3Crect x='20' y='4' width='8' height='9' rx='2.5' fill='%23A33457'/%3E%3Crect x='20' y='15' width='8' height='13' rx='2.5' fill='%231C6B60'/%3E%3Crect x='4' y='21' width='14' height='7' rx='2.5' fill='%236E2940'/%3E%3C/svg%3E">
 <style>
 :root {
-  --bg-canvas: #090B0E;
-  --bg-surface: #12151B;
-  --bg-glass: rgba(18, 21, 27, 0.84);
-  --bg-glass-strong: rgba(18, 21, 27, 0.92);
+  --bg-canvas: #06080C;
+  --bg-surface: #0E131B;
+  --bg-glass: rgba(14, 19, 27, 0.82);
+  --bg-glass-strong: rgba(14, 19, 27, 0.92);
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-tile: rgba(255, 255, 255, 0.065);
-  --text-primary: #F3F5F8;
-  --text-secondary: #8992A2;
-  --text-muted: #565E6C;
+  --border-tile: rgba(255, 255, 255, 0.05);
+  --text-primary: #F8FAFC;
+  --text-secondary: rgba(235, 241, 250, 0.62);
+  --text-muted: rgba(235, 241, 250, 0.42);
   --accent: #E6E3DC;
-  --accent-dim: rgba(230, 227, 220, 0.14);
-  --accent-ring: rgba(230, 227, 220, 0.42);
-  --up-4: #249C80;
-  --up-3: #1F7A65;
-  --up-2: #184C40;
-  --up-1: #142421;
-  --down-1: #26171B;
-  --down-2: #57232E;
-  --down-3: #862E40;
-  --down-4: #A8384D;
-  --flat: #171B22;
+  --accent-dim: rgba(255, 255, 255, 0.14);
+  --accent-ring: rgba(255, 255, 255, 0.34);
+  --up-4: #28C2A2;
+  --up-3: #219A85;
+  --up-2: #1C6B60;
+  --up-1: #16403D;
+  --down-1: #42202C;
+  --down-2: #6E2940;
+  --down-3: #A33457;
+  --down-4: #D1416B;
+  --flat: #1A212E;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", "Hiragino Sans GB", sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -105,16 +105,17 @@ html, body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding-top: var(--safe-top);
+  padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: var(--safe-bottom);
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
   transform-origin: center center;
   will-change: transform, filter;
-  background: var(--bg-canvas);
+  background-color: #06080C;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(56, 89, 130, 0.22), transparent 65%);
 }
 
-/* Top Command Header */
+/* Top Command Header — Apple-grade Frosted Minimal Bar */
 .topbar {
   position: relative;
   z-index: 40;
@@ -122,19 +123,19 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  height: 52px;
+  gap: 8px;
+  height: 44px;
   padding: 0 12px;
-  background: rgba(9, 11, 14, 0.88);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(6, 8, 12, 0.56);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.055);
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   flex-shrink: 0;
 }
@@ -142,56 +143,58 @@ html, body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
 }
 .brand-mark {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 6px;
-  background: #12151B;
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 .brand-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--text-primary);
 }
 
 .sentiment-box {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 9px;
+  gap: 6px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.065);
 }
 .sentiment-text {
   font-size: 11px;
-  color: var(--text-secondary);
+  color: rgba(235, 241, 250, 0.45);
   white-space: nowrap;
-  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
-.sentiment-text .up-c { color: #56B8A0; font-weight: 500; }
-.sentiment-text .dn-c { color: #C96678; font-weight: 500; }
+.sentiment-text .up-c { color: #5BE3C4; font-weight: 600; }
+.sentiment-text .dn-c { color: #F07A99; font-weight: 600; }
 .sentiment-bar {
-  width: 38px;
-  height: 4px;
+  width: 34px;
+  height: 3.5px;
   border-radius: 99px;
-  background: rgba(168, 56, 77, 0.55);
+  background: rgba(209, 65, 107, 0.68);
   overflow: hidden;
   display: flex;
 }
 .sentiment-bar-up {
   height: 100%;
   width: 50%;
-  background: #249C80;
-  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: #28C2A2;
+  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .topbar-center {
@@ -205,40 +208,38 @@ html, body {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-/* Segmented Controls with Physics Pill */
+/* Segmented Controls — Frosted Glass Trough + Soft Silver Pill */
 .seg-group {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgba(18, 21, 27, 0.92);
-  border: 1px solid var(--border-subtle);
+  padding: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.075);
   flex-shrink: 0;
 }
 
 .seg-indicator {
   position: absolute;
-  top: 3px;
+  top: 2.5px;
   left: 0;
-  height: calc(100% - 6px);
-  border-radius: 7px;
+  height: calc(100% - 5px);
+  border-radius: 999px;
   pointer-events: none;
   will-change: transform, width;
-}
-
-.seg-group.primary .seg-indicator {
-  background: var(--accent);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.24);
 }
 
 .seg-group.secondary .seg-indicator {
-  background: rgba(230, 227, 220, 0.13);
-  border: 1px solid rgba(230, 227, 220, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .seg-btn {
@@ -246,26 +247,23 @@ html, body {
   z-index: 2;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: rgba(235, 241, 250, 0.62);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
-  padding: 5px 10px;
-  border-radius: 7px;
+  padding: 4.5px 11px;
+  border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
   transition: color 180ms ease;
   overflow: hidden;
 }
 .seg-btn:hover {
-  color: var(--text-primary);
+  color: #F8FAFC;
 }
-.seg-group.primary .seg-btn.active {
-  color: #090B0E;
-  font-weight: 600;
-}
+.seg-group.primary .seg-btn.active,
 .seg-group.secondary .seg-btn.active {
-  color: var(--accent);
+  color: #F8FAFC;
   font-weight: 600;
 }
 
@@ -274,14 +272,14 @@ html, body {
   display: none;
   z-index: 39;
   flex: 0 0 auto;
-  padding: 5px 10px 7px;
-  background: rgba(9, 11, 14, 0.9);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  padding: 4px 10px 6px;
+  background: rgba(6, 8, 12, 0.45);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  gap: 8px;
+  gap: 7px;
   align-items: center;
 }
 .mobile-controls-row::-webkit-scrollbar { display: none; }
@@ -291,55 +289,55 @@ html, body {
   position: relative;
   display: flex;
   align-items: center;
-  height: 32px;
-  border-radius: 9px;
-  background: rgba(18, 21, 27, 0.9);
-  border: 1px solid var(--border-subtle);
+  height: 29px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.075);
   transition: border-color 200ms ease, background 200ms ease;
   overflow: hidden;
 }
 .search-wrap.open {
-  border-color: rgba(230, 227, 220, 0.34);
-  background: rgba(24, 28, 36, 0.96);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
 }
 .icon-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 9px;
-  background: rgba(18, 21, 27, 0.9);
-  color: var(--text-secondary);
+  width: 29px;
+  height: 29px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(235, 241, 250, 0.64);
   cursor: pointer;
   transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
   overflow: hidden;
   flex-shrink: 0;
 }
 .icon-btn:hover {
-  color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.16);
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 .icon-btn.active {
-  color: var(--accent);
-  border-color: rgba(230, 227, 220, 0.35);
-  background: rgba(230, 227, 220, 0.09);
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .search-trigger {
-  width: 30px;
-  height: 30px;
+  width: 27px;
+  height: 27px;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: rgba(235, 241, 250, 0.64);
   display: grid;
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
 }
-.search-trigger:hover { color: var(--text-primary); }
+.search-trigger:hover { color: #F8FAFC; }
 .search-input {
   width: 0;
   opacity: 0;
@@ -348,12 +346,12 @@ html, body {
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   padding: 0;
   transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, padding 220ms ease;
 }
 .search-wrap.open .search-input {
-  width: 118px;
+  width: 112px;
   opacity: 1;
   padding: 0 6px 0 2px;
 }
@@ -370,47 +368,48 @@ html, body {
   transition: width 180ms ease, opacity 180ms ease;
 }
 .search-wrap.has-val .search-clear {
-  width: 24px;
+  width: 22px;
   opacity: 1;
 }
 .search-clear:hover { color: var(--text-primary); }
 
-/* Network Status Pill */
+/* Network Status Pill — Compact Dot + Tabular Latency */
 .net-pill {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
+  gap: 5.5px;
+  height: 29px;
   padding: 0 10px;
-  border-radius: 9px;
-  background: rgba(18, 21, 27, 0.92);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  color: rgba(248, 250, 252, 0.86);
   font-family: inherit;
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
-  transition: border-color 180ms ease, color 180ms ease;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
 }
 .net-pill:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #F8FAFC;
 }
 .net-dot {
-  width: 6.5px;
-  height: 6.5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #249C80;
-  box-shadow: 0 0 8px rgba(36, 156, 128, 0.65);
+  background: #28C2A2;
+  box-shadow: 0 0 8px rgba(40, 194, 162, 0.72);
   flex-shrink: 0;
   transition: background 240ms ease, box-shadow 240ms ease;
 }
 .net-dot.warn {
-  background: #D2A85A;
-  box-shadow: 0 0 8px rgba(210, 168, 90, 0.55);
+  background: #E2B45A;
+  box-shadow: 0 0 7px rgba(226, 180, 90, 0.55);
 }
 .net-dot.offline {
   background: #7A8291;
@@ -424,7 +423,7 @@ html, body {
   width: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--bg-canvas);
+  background: transparent;
   touch-action: none;
 }
 
@@ -557,30 +556,33 @@ html, body {
   cursor: pointer;
 }
 
-/* Individual Tile */
+/* Individual Glass Tile */
 .tile {
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
   will-change: transform, width, height, opacity;
   transform-style: preserve-3d;
-  border: 1px solid var(--border-tile);
-  background-color: var(--flat);
-  transition: background-color 420ms ease, border-color 240ms ease, box-shadow 260ms ease;
+  border: none;
+  background-color: #161C27;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.32);
+  transition: border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 800ms ease, box-shadow 300ms ease;
   contain: layout style;
 }
 
-.tile::before {
-  content: "";
+/* Dual-Layer Gradient Crossfade (800ms silky transition, zero flash) */
+.tile-bg-layer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.14) 100%);
   pointer-events: none;
-  z-index: 1;
+  border-radius: inherit;
+  transition: opacity 800ms ease;
 }
+.tile-bg-base { z-index: 0; opacity: 1; }
+.tile-bg-next { z-index: 1; opacity: 0; }
 
 /* Matte Specular Glare */
 .tile-glare {
@@ -589,14 +591,14 @@ html, body {
   pointer-events: none;
   z-index: 2;
   opacity: 0;
-  transition: opacity 200ms ease;
-  background: radial-gradient(circle 160px at var(--gx, 50%) var(--gy, 50%), rgba(243, 245, 248, 0.13) 0%, rgba(243, 245, 248, 0.04) 42%, transparent 72%);
+  transition: opacity 220ms ease;
+  background: radial-gradient(circle 175px at var(--gx, 50%) var(--gy, 50%), rgba(248, 250, 252, 0.14) 0%, rgba(248, 250, 252, 0.04) 44%, transparent 72%);
 }
 .tile.hovering .tile-glare {
   opacity: 1;
 }
 
-/* Tick Flash Overlay */
+/* Optional Restrained Tick Shimmer (Disabled by default; user opt-in only) */
 .tile-flash {
   position: absolute;
   inset: 0;
@@ -606,47 +608,29 @@ html, body {
   opacity: 0;
 }
 .tile-flash.flash-up {
-  animation: tickUp 190ms ease-out forwards;
+  animation: tickUpSoft 260ms ease-out forwards;
 }
 .tile-flash.flash-down {
-  animation: tickDown 190ms ease-out forwards;
+  animation: tickDownSoft 260ms ease-out forwards;
 }
-@keyframes tickUp {
-  0% { opacity: 1; background: rgba(68, 206, 173, 0.18); box-shadow: inset 0 0 0 1px rgba(96, 224, 192, 0.52); }
-  100% { opacity: 0; background: rgba(68, 206, 173, 0); box-shadow: inset 0 0 0 1px rgba(96, 224, 192, 0); }
+@keyframes tickUpSoft {
+  0% { opacity: 1; background: rgba(91, 227, 196, 0.09); box-shadow: inset 0 0 0 1px rgba(91, 227, 196, 0.24); }
+  100% { opacity: 0; background: rgba(91, 227, 196, 0); box-shadow: inset 0 0 0 1px rgba(91, 227, 196, 0); }
 }
-@keyframes tickDown {
-  0% { opacity: 1; background: rgba(212, 84, 108, 0.2); box-shadow: inset 0 0 0 1px rgba(232, 104, 128, 0.52); }
-  100% { opacity: 0; background: rgba(212, 84, 108, 0); box-shadow: inset 0 0 0 1px rgba(232, 104, 128, 0); }
+@keyframes tickDownSoft {
+  0% { opacity: 1; background: rgba(240, 122, 153, 0.10); box-shadow: inset 0 0 0 1px rgba(240, 122, 153, 0.24); }
+  100% { opacity: 0; background: rgba(240, 122, 153, 0); box-shadow: inset 0 0 0 1px rgba(240, 122, 153, 0); }
 }
 
-/* Anomaly Radar Pulse */
-.tile-radar {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 4;
-  opacity: 0;
-  box-shadow: inset 0 0 0 1.2px rgba(230, 227, 220, 0.65);
-}
-.tile.is-anomaly .tile-radar {
-  animation: radarPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-@keyframes radarPulse {
-  0% { opacity: 0.78; transform: scale(0.985); }
-  55% { opacity: 0.22; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.012); }
-}
+/* Passive radar loop removed for zero flicker when idle */
+.tile-radar { display: none; }
 
 .tile.spotlight-focus {
-  border-color: rgba(230, 227, 220, 0.45);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(230, 227, 220, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(248, 250, 252, 0.34), 0 14px 34px rgba(0, 0, 0, 0.52);
   z-index: 12 !important;
 }
 .tile.search-match {
-  border-color: rgba(230, 227, 220, 0.6);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(230, 227, 220, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1.2px rgba(248, 250, 252, 0.48), 0 10px 28px rgba(0, 0, 0, 0.46);
   z-index: 11 !important;
 }
 
@@ -656,7 +640,7 @@ html, body {
   z-index: 5;
   width: 100%;
   height: 100%;
-  padding: 10px 11px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -666,9 +650,9 @@ html, body {
 
 .tile-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -679,9 +663,9 @@ html, body {
   min-width: 0;
 }
 .tile-sym {
-  font-weight: 650;
-  color: var(--text-primary);
-  letter-spacing: 0.015em;
+  font-weight: 700;
+  color: #F8FAFC;
+  letter-spacing: 0.01em;
   line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
@@ -690,14 +674,21 @@ html, body {
 
 .tile-fav-mark {
   display: none;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   color: var(--accent);
   flex-shrink: 0;
-  filter: drop-shadow(0 0 4px rgba(230, 227, 220, 0.4));
+  opacity: 0.92;
 }
 .tile.is-fav .tile-fav-mark {
   display: inline-block;
+}
+
+.tile-top-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .tile-anomaly-badge {
@@ -705,9 +696,9 @@ html, body {
   align-items: center;
   padding: 2px 6px;
   border-radius: 999px;
-  background: rgba(230, 227, 220, 0.14);
-  border: 1px solid rgba(230, 227, 220, 0.34);
-  color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #F8FAFC;
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -718,6 +709,22 @@ html, body {
   display: inline-flex;
 }
 
+/* Top-right frosted pill badge for large tiles */
+.tile-chg-pill {
+  display: none;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.tile-chg-pill.is-up { color: #DCFDF5; }
+.tile-chg-pill.is-down { color: #FFE4EB; }
+.tile-chg-pill.is-flat { color: #F1F5F9; }
+
 .tile-mid {
   display: flex;
   flex-direction: column;
@@ -726,98 +733,129 @@ html, body {
   margin-bottom: auto;
 }
 .tile-price {
-  color: rgba(243, 245, 248, 0.92);
-  font-weight: 500;
-  line-height: 1.18;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: opacity 200ms ease;
 }
+.tile-price.is-up { color: #DCFDF5; }
+.tile-price.is-down { color: #FFE4EB; }
+.tile-price.is-flat { color: #F1F5F9; }
+
 .tile-chg {
   font-weight: 600;
   line-height: 1.15;
   white-space: nowrap;
-  color: var(--text-primary);
 }
-.tile-chg.is-up { color: #D7F4EB; }
-.tile-chg.is-down { color: #F9DCE1; }
-.tile-chg.is-flat { color: var(--text-secondary); }
+.tile-chg.is-up { color: #DCFDF5; }
+.tile-chg.is-down { color: #FFE4EB; }
+.tile-chg.is-flat { color: #F1F5F9; }
 
 .tile-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 10.5px;
-  color: rgba(243, 245, 248, 0.64);
+  font-size: 11px;
+  color: rgba(235, 241, 250, 0.62);
   white-space: nowrap;
   overflow: hidden;
-  transition: opacity 200ms ease;
 }
 .tile-metric-main {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.tile-vol-tag {
+  display: none;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(235, 241, 250, 0.42);
+}
 .tile-metric-sub {
-  color: rgba(243, 245, 248, 0.5);
+  color: rgba(235, 241, 250, 0.62);
   flex-shrink: 0;
 }
 .tile-metric-sub.extreme {
-  color: var(--accent);
+  color: #F8FAFC;
   font-weight: 600;
 }
 
-/* Density Tiers */
-.tile.tier-xl .tile-inner { padding: 14px 15px; }
-.tile.tier-xl .tile-sym { font-size: 20px; }
-.tile.tier-xl .tile-price { font-size: 16px; margin-top: 4px; }
-.tile.tier-xl .tile-chg { font-size: 18px; }
-.tile.tier-xl .tile-foot { font-size: 11.5px; }
+/* Density Tiers & Graded Border Radius */
+.tile.tier-xl { border-radius: 14px; }
+.tile.tier-xl .tile-inner { padding: 15px 17px; }
+.tile.tier-xl .tile-sym { font-size: clamp(20px, 2.2vw, 26px); }
+.tile.tier-xl .tile-chg-pill { display: inline-flex; font-size: 13px; padding: 4px 10px; }
+.tile.tier-xl .tile-chg { display: none; }
+.tile.tier-xl .tile-price { font-size: clamp(22px, 2.6vw, 31px); }
+.tile.tier-xl .tile-foot { font-size: 12px; }
+.tile.tier-xl .tile-vol-tag { display: inline; }
 
-.tile.tier-lg .tile-inner { padding: 11px 12px; }
-.tile.tier-lg .tile-sym { font-size: 16px; }
-.tile.tier-lg .tile-price { font-size: 13px; margin-top: 2px; }
-.tile.tier-lg .tile-chg { font-size: 14.5px; }
-.tile.tier-lg .tile-foot { font-size: 10.5px; }
+.tile.tier-lg { border-radius: 14px; }
+.tile.tier-lg .tile-inner { padding: 12px 14px; }
+.tile.tier-lg .tile-sym { font-size: clamp(16px, 1.7vw, 20px); }
+.tile.tier-lg .tile-chg-pill { display: inline-flex; font-size: 11.5px; padding: 3px 8px; }
+.tile.tier-lg .tile-chg { display: none; }
+.tile.tier-lg .tile-price { font-size: clamp(17px, 2vw, 22px); }
+.tile.tier-lg .tile-foot { font-size: 11px; }
+.tile.tier-lg .tile-vol-tag { display: inline; }
 
-.tile.tier-md .tile-inner { padding: 8px 9px; }
-.tile.tier-md .tile-sym { font-size: 13.5px; }
+.tile.tier-md { border-radius: 10px; }
+.tile.tier-md .tile-inner {
+  padding: 8px 9px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+.tile.tier-md .tile-top { justify-content: center; width: 100%; }
+.tile.tier-md .tile-top-right { display: none; }
+.tile.tier-md .tile-sym { font-size: 14px; }
+.tile.tier-md .tile-mid { margin: 0; align-items: center; }
 .tile.tier-md .tile-price { display: none; }
 .tile.tier-md .tile-chg { font-size: 12.5px; }
-.tile.tier-md .tile-foot { font-size: 10px; }
+.tile.tier-md .tile-foot { justify-content: center; font-size: 10.5px; width: 100%; }
 .tile.tier-md .tile-metric-sub { display: none; }
 
+.tile.tier-sm { border-radius: 10px; }
 .tile.tier-sm .tile-inner {
-  padding: 4px 5px;
+  padding: 5px 6px;
   justify-content: center;
   align-items: center;
   text-align: center;
   gap: 2px;
 }
 .tile.tier-sm .tile-top { justify-content: center; width: 100%; }
+.tile.tier-sm .tile-top-right { display: none; }
 .tile.tier-sm .tile-sym { font-size: 12px; }
 .tile.tier-sm .tile-price,
 .tile.tier-sm .tile-foot,
 .tile.tier-sm .tile-anomaly-badge { display: none !important; }
-.tile.tier-sm .tile-mid { margin: 0; align-items: center; }
+.tile.tier-sm .tile-mid { margin: 0; align-items: center; max-width: 100%; }
 .tile.tier-sm .tile-chg { font-size: 11px; }
 
+.tile.tier-xs { border-radius: 8px; }
 .tile.tier-xs .tile-inner {
-  padding: 2px 2px;
+  padding: 3px 4px;
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 1px;
+  gap: 1.5px;
 }
 .tile.tier-xs .tile-top { justify-content: center; width: 100%; }
-.tile.tier-xs .tile-sym { font-size: 9.5px; letter-spacing: -0.02em; }
+.tile.tier-xs .tile-top-right { display: none; }
+.tile.tier-xs .tile-sym { font-size: 10px; letter-spacing: -0.02em; }
 .tile.tier-xs .tile-fav-mark,
 .tile.tier-xs .tile-price,
 .tile.tier-xs .tile-foot,
 .tile.tier-xs .tile-anomaly-badge { display: none !important; }
 .tile.tier-xs .tile-mid { margin: 0; align-items: center; max-width: 100%; }
-.tile.tier-xs .tile-chg { font-size: 8.5px; letter-spacing: -0.03em; }
+.tile.tier-xs .tile-chg { font-size: 9px; letter-spacing: -0.025em; }
 
 /* Spotlight Floating Quick-Peek Bar */
 .quick-peek {
@@ -1434,6 +1472,96 @@ html, body {
   flex-direction: column;
   gap: 8px;
 }
+.settings-section {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.setting-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.setting-desc {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.pace-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.pace-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.pace-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #F8FAFC;
+  font-weight: 600;
+}
+.apple-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 240ms ease, border-color 240ms ease;
+}
+.apple-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(248, 250, 252, 0.82);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease;
+}
+.apple-switch.on {
+  background: rgba(40, 194, 162, 0.45);
+  border-color: rgba(40, 194, 162, 0.65);
+}
+.apple-switch.on::after {
+  transform: translateX(18px);
+  background: #F8FAFC;
+}
 .proxy-label {
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -1483,7 +1611,7 @@ html, body {
 /* Responsive Layout: iPad Portrait & Mobile (< 920px) */
 @media (max-width: 919px) {
   .topbar {
-    height: 46px;
+    height: 40px;
     padding: 0 10px;
   }
   .topbar-center {
@@ -1493,13 +1621,13 @@ html, body {
     display: flex;
   }
   .brand-title {
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .sentiment-bar {
-    width: 26px;
+    width: 28px;
   }
   .search-wrap.open .search-input {
-    width: 88px;
+    width: 86px;
   }
   .net-pill {
     padding: 0 8px;
@@ -1545,7 +1673,7 @@ html, body {
     gap: 5px;
   }
   .sentiment-bar {
-    display: none;
+    width: 24px;
   }
   .brand-title {
     display: none;
@@ -1570,17 +1698,16 @@ html, body {
       <div class="brand" id="brand-btn" title="重置视图">
         <div class="brand-mark">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-            <rect x="1" y="1" width="7.5" height="8" rx="1.5" fill="#249C80"/>
-            <rect x="10" y="1" width="5" height="5" rx="1.2" fill="#A8384D"/>
-            <rect x="10" y="7.5" width="5" height="7.5" rx="1.2" fill="#184C40"/>
-            <rect x="1" y="10.5" width="7.5" height="4.5" rx="1.2" fill="#57232E"/>
+            <rect x="1" y="1" width="7.5" height="8" rx="1.5" fill="#219A85"/>
+            <rect x="10" y="1" width="5" height="5" rx="1.2" fill="#D1416B"/>
+            <rect x="10" y="7.5" width="5" height="7.5" rx="1.2" fill="#1C6B60"/>
+            <rect x="1" y="10.5" width="7.5" height="4.5" rx="1.2" fill="#6E2940"/>
           </svg>
         </div>
         <span class="brand-title">PULSE</span>
       </div>
       <div class="sentiment-box" id="sentiment-box">
-        <span class="sentiment-text num" id="sentiment-text"><span class="up-c">涨 10</span> / <span class="dn-c">跌 10</span></span>
-        <div class="sentiment-bar"><div class="sentiment-bar-up" id="sentiment-bar-up"></div></div>
+        <span class="sentiment-text num" id="sentiment-text"><span class="up-c">10</span><span class="sentiment-bar"><span class="sentiment-bar-up" id="sentiment-bar-up"></span></span><span class="dn-c">10</span></span>
       </div>
     </div>
 
@@ -1630,9 +1757,9 @@ html, body {
         </svg>
       </button>
 
-      <button class="net-pill" id="net-pill">
+      <button class="net-pill" id="net-pill" title="网络线路与显示设置">
         <span class="net-dot warn" id="net-dot"></span>
-        <span class="num" id="net-pill-text">测速中…</span>
+        <span class="num" id="net-pill-text">测速</span>
       </button>
     </div>
   </header>
@@ -1788,12 +1915,33 @@ html, body {
   <div class="net-modal" id="net-modal">
     <div class="net-modal-head">
       <div>
-        <div class="net-modal-title">多源竞速与实时推流</div>
+        <div class="net-modal-title">网络线路与显示设置</div>
         <div class="net-modal-sub" id="net-modal-sub">5 路一手永续合约数据源 · 443 默认端口</div>
       </div>
       <button class="close-btn" id="net-close-btn" aria-label="关闭网络面板">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
+    </div>
+
+    <div class="settings-section">
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">刷新节奏</div>
+          <div class="setting-desc">后台实时接收，界面按节奏平稳刷新</div>
+        </div>
+        <div class="pace-group" id="pace-group">
+          <button class="pace-btn active" data-ms="1500">平稳 1.5s</button>
+          <button class="pace-btn" data-ms="3000">舒缓 3s</button>
+          <button class="pace-btn" data-ms="0">实时</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">行情微光闪烁</div>
+          <div class="setting-desc">默认关闭，保持静置观盘无频闪</div>
+        </div>
+        <button class="apple-switch" id="flash-switch" role="switch" aria-checked="false" aria-label="行情微光闪烁开关"></button>
+      </div>
     </div>
 
     <div class="route-list" id="route-list"></div>
@@ -1829,11 +1977,13 @@ html, body {
     CACHE: 'pulse_heatmap_cache_v1',
     FAVS: 'pulse_heatmap_favs_v1',
     PROXY: 'pulse_heatmap_proxy_v1',
-    SOUND: 'pulse_heatmap_sound_v1'
+    SOUND: 'pulse_heatmap_sound_v1',
+    REFRESH: 'pulse_heatmap_refresh_ms_v1',
+    FLASH: 'pulse_heatmap_flash_v1'
   };
 
-  const GAP = 4;
-  const PADDING = 4;
+  const GAP = 6;
+  const PADDING = 6;
   const REDUCED_MOTION_MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = REDUCED_MOTION_MQ.matches;
   REDUCED_MOTION_MQ.addEventListener?.('change', e => { reducedMotion = e.matches; });
@@ -1945,41 +2095,34 @@ html, body {
   }
 
   /* ================================================================
-   * 2. MORANDI COLOR RAMP INTERPOLATOR
+   * 2. DEEP-SEA EMERALD x BERRY CRIMSON PALETTE (Single Source of Truth)
    * ================================================================ */
-  const FLAT_RGB = [23, 27, 34]; // #171B22
-  const UP_STOPS = [
-    { pct: 0.0, rgb: [23, 27, 34] },   // #171B22
-    { pct: 0.35, rgb: [20, 36, 33] },  // #142421
-    { pct: 2.0, rgb: [24, 76, 64] },   // #184C40
-    { pct: 4.5, rgb: [31, 122, 101] }, // #1F7A65
-    { pct: 8.0, rgb: [36, 156, 128] }  // #249C80
-  ];
-  const DOWN_STOPS = [
-    { pct: 0.0, rgb: [23, 27, 34] },   // #171B22
-    { pct: 0.35, rgb: [38, 23, 27] },  // #26171B
-    { pct: 2.0, rgb: [87, 35, 46] },   // #57232E
-    { pct: 4.5, rgb: [134, 46, 64] },  // #862E40
-    { pct: 8.0, rgb: [168, 56, 77] }   // #A8384D
-  ];
+  const PALETTE_TIERS = {
+    flat:   { key: 'flat',   polarity: 0,  grad: 'linear-gradient(145deg, #1A212E, #121720)', base: '#161C27', toneCls: 'is-flat' },
+    'up-1': { key: 'up-1',   polarity: 1,  grad: 'linear-gradient(145deg, #16403D, #0F2B2A)', base: '#133634', toneCls: 'is-up' },
+    'up-2': { key: 'up-2',   polarity: 1,  grad: 'linear-gradient(145deg, #1C6B60, #124741)', base: '#175950', toneCls: 'is-up' },
+    'up-3': { key: 'up-3',   polarity: 1,  grad: 'linear-gradient(145deg, #219A85, #14665A)', base: '#1B806F', toneCls: 'is-up' },
+    'up-4': { key: 'up-4',   polarity: 1,  grad: 'linear-gradient(145deg, #28C2A2, #188A73)', base: '#20A68B', toneCls: 'is-up' },
+    'dn-1': { key: 'dn-1',   polarity: -1, grad: 'linear-gradient(145deg, #42202C, #2A141C)', base: '#361A24', toneCls: 'is-down' },
+    'dn-2': { key: 'dn-2',   polarity: -1, grad: 'linear-gradient(145deg, #6E2940, #4A1B2B)', base: '#5C2235', toneCls: 'is-down' },
+    'dn-3': { key: 'dn-3',   polarity: -1, grad: 'linear-gradient(145deg, #A33457, #70213B)', base: '#8A2B49', toneCls: 'is-down' },
+    'dn-4': { key: 'dn-4',   polarity: -1, grad: 'linear-gradient(145deg, #D1416B, #962A4A)', base: '#B4365B', toneCls: 'is-down' }
+  };
 
-  function getTileColor(changePct) {
-    const abs = Math.abs(changePct || 0);
-    if (abs < 0.08) return `rgb(${FLAT_RGB[0]},${FLAT_RGB[1]},${FLAT_RGB[2]})`;
-    const stops = changePct >= 0 ? UP_STOPS : DOWN_STOPS;
-    for (let i = 1; i < stops.length; i++) {
-      if (abs <= stops[i].pct) {
-        const a = stops[i - 1];
-        const b = stops[i];
-        const t = clamp((abs - a.pct) / (b.pct - a.pct), 0, 1);
-        const r = Math.round(lerp(a.rgb[0], b.rgb[0], t));
-        const g = Math.round(lerp(a.rgb[1], b.rgb[1], t));
-        const bl = Math.round(lerp(a.rgb[2], b.rgb[2], t));
-        return `rgb(${r},${g},${bl})`;
-      }
+  function resolveTrendPalette(changePct) {
+    const pct = Number.isFinite(changePct) ? changePct : 0;
+    const abs = Math.abs(pct);
+    if (abs < 0.15) return PALETTE_TIERS.flat;
+    if (pct > 0) {
+      if (pct < 0.6) return PALETTE_TIERS['up-1'];
+      if (pct < 1.5) return PALETTE_TIERS['up-2'];
+      if (pct < 3.0) return PALETTE_TIERS['up-3'];
+      return PALETTE_TIERS['up-4'];
     }
-    const last = stops[stops.length - 1].rgb;
-    return `rgb(${last[0]},${last[1]},${last[2]})`;
+    if (abs < 0.6) return PALETTE_TIERS['dn-1'];
+    if (abs < 1.5) return PALETTE_TIERS['dn-2'];
+    if (abs < 3.0) return PALETTE_TIERS['dn-3'];
+    return PALETTE_TIERS['dn-4'];
   }
 
   /* ================================================================
@@ -2170,6 +2313,7 @@ html, body {
     let idx = 0;
 
     while (idx < nodes.length) {
+      const remaining = nodes.length - idx;
       const shortSide = Math.max(1, Math.min(rect.w, rect.h));
       const row = [nodes[idx++]];
       let currentWorst = worstRatio(row, shortSide);
@@ -2178,7 +2322,21 @@ html, body {
         const next = nodes[idx];
         row.push(next);
         const nextWorst = worstRatio(row, shortSide);
-        if (nextWorst <= currentWorst) {
+
+        // Lookahead guard for small tail clusters so bottom/edge coins aren't squished into narrow slivers
+        let accept = nextWorst <= currentWorst;
+        if (!accept && remaining <= 5 && row.length === 2 && nextWorst <= currentWorst * 1.18 && nextWorst < 2.6) {
+          const restArea = nodes.slice(idx + 1).reduce((s, n) => s + n.area, 0);
+          if (restArea > 0) {
+            const rowSum = row.reduce((s, n) => s + n.area, 0);
+            const splitHorizontal = rect.w >= rect.h;
+            const remLong = splitHorizontal ? Math.max(1, rect.w - rowSum / Math.max(1, rect.h)) : Math.max(1, rect.h - rowSum / Math.max(1, rect.w));
+            const remShort = Math.min(remLong, shortSide);
+            if (worstRatio(nodes.slice(idx + 1), remShort) < currentWorst) accept = true;
+          }
+        }
+
+        if (accept) {
           currentWorst = nextWorst;
           idx++;
         } else {
@@ -2242,6 +2400,8 @@ html, body {
     selectedSymbol: null,
     chartTf: '15m',
     proxyPrefix: '',
+    refreshIntervalMs: 1500, // 1500 (平稳 1.5s default) | 3000 (舒缓 3s) | 0 (实时)
+    flashEnabled: false,     // default OFF for zero passive flicker
     entranceDone: false,
     canvasW: 0,
     canvasH: 0
@@ -2256,6 +2416,12 @@ html, body {
       }
       const px = localStorage.getItem(STORAGE_KEYS.PROXY);
       if (px) state.proxyPrefix = px.trim();
+      const rf = localStorage.getItem(STORAGE_KEYS.REFRESH);
+      if (rf !== null && ['0', '1500', '3000'].includes(rf)) {
+        state.refreshIntervalMs = Number(rf);
+      }
+      const fl = localStorage.getItem(STORAGE_KEYS.FLASH);
+      if (fl !== null) state.flashEnabled = fl === '1';
     } catch (_) {}
   }
 
@@ -2315,8 +2481,8 @@ html, body {
     let type = null;
     if (oldest && oldest.p > 0) {
       const move1m = (coin.lastPrice - oldest.p) / oldest.p;
-      if (move1m >= 0.006) type = 'surge';
-      else if (move1m <= -0.006) type = 'dump';
+      if (move1m >= 0.015) type = 'surge';
+      else if (move1m <= -0.015) type = 'dump';
     }
     if (!type && Math.abs(coin.fundingRate) >= 0.0003) {
       type = 'funding';
@@ -2960,6 +3126,33 @@ html, body {
     }
   };
 
+  // Throttled UI render queue: WS ingests live in background; heatmap tiles flush in calm batches
+  const dirtyTiles = new Map();
+  let throttleTimer = null;
+
+  function flushDirtyTiles() {
+    if (dirtyTiles.size === 0) return;
+    let anomalyChanged = false;
+    dirtyTiles.forEach((info, sym) => {
+      updateTileDOM(sym, info.dir);
+      if (info.anomalyChanged) anomalyChanged = true;
+    });
+    dirtyTiles.clear();
+    updateSentimentBar();
+    if (state.filterMode === 'anomaly' && anomalyChanged) {
+      recomputeLayout(true);
+    }
+  }
+
+  function restartThrottleLoop() {
+    clearInterval(throttleTimer);
+    throttleTimer = null;
+    flushDirtyTiles();
+    if (state.refreshIntervalMs > 0) {
+      throttleTimer = setInterval(flushDirtyTiles, state.refreshIntervalMs);
+    }
+  }
+
   function applyNormalizedUpdate(data, isTick) {
     const coin = state.coins.get(data.symbol);
     if (!coin) return;
@@ -2991,25 +3184,32 @@ html, body {
 
     const prevAnomaly = coin.anomalyType;
     evaluateAnomaly(coin);
+    const anomalyChanged = prevAnomaly !== coin.anomalyType;
 
-    updateTileDOM(coin.symbol, isTick ? priceChangedDir : 0);
+    // Immediate update for initial REST hydration (!isTick) or realtime pace (0ms); otherwise queue for calm batch flush
+    if (!isTick || state.refreshIntervalMs === 0) {
+      updateTileDOM(coin.symbol, isTick ? priceChangedDir : 0);
+      const now = performance.now();
+      if (now - DataEngine.lastLayoutSync > 1500 || anomalyChanged) {
+        DataEngine.lastLayoutSync = now;
+        updateSentimentBar();
+        if (state.filterMode === 'anomaly' && anomalyChanged) recomputeLayout(true);
+      }
+    } else {
+      const prev = dirtyTiles.get(coin.symbol);
+      dirtyTiles.set(coin.symbol, {
+        dir: priceChangedDir !== 0 ? priceChangedDir : (prev ? prev.dir : 0),
+        anomalyChanged: anomalyChanged || (prev ? prev.anomalyChanged : false)
+      });
+    }
+
     scheduleCacheSave();
 
-    // Update spotlight quick-peek or open detail card live
+    // Active spotlight quick-peek or opened detail card updates directly when inspected
     if (state.spotlightSymbol === coin.symbol) updateQuickPeek(coin);
     if (state.selectedSymbol === coin.symbol) {
       updateDetailCardMetrics(false);
       SparkChart.draw();
-    }
-
-    // Periodically refresh sentiment bar & layout gently (max once per 2.2s so live volume/volatility stays organic)
-    const now = performance.now();
-    if (now - DataEngine.lastLayoutSync > 2200 || prevAnomaly !== coin.anomalyType) {
-      DataEngine.lastLayoutSync = now;
-      updateSentimentBar();
-      if (state.filterMode === 'anomaly' && prevAnomaly !== coin.anomalyType) {
-        recomputeLayout(true);
-      }
     }
   }
 
@@ -3028,6 +3228,8 @@ html, body {
       el.className = 'tile tier-md';
       el.dataset.symbol = sym;
       el.innerHTML = `
+        <div class="tile-bg-layer tile-bg-base"></div>
+        <div class="tile-bg-layer tile-bg-next"></div>
         <div class="tile-glare"></div>
         <div class="tile-flash"></div>
         <div class="tile-radar"></div>
@@ -3037,14 +3239,17 @@ html, body {
               <span class="tile-sym">${sym}</span>
               <svg class="tile-fav-mark" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </div>
-            <span class="tile-anomaly-badge"></span>
+            <div class="tile-top-right">
+              <span class="tile-anomaly-badge"></span>
+              <span class="tile-chg-pill num"></span>
+            </div>
           </div>
           <div class="tile-mid">
             <div class="tile-price num"></div>
             <div class="tile-chg num"></div>
           </div>
           <div class="tile-foot num">
-            <span class="tile-metric-main"></span>
+            <span class="tile-metric-main"><span class="tile-vol-tag">VOL</span><span class="tile-metric-val"></span></span>
             <span class="tile-metric-sub"></span>
           </div>
         </div>
@@ -3053,10 +3258,18 @@ html, body {
 
       tileMap.set(sym, {
         el,
+        bgBaseEl: el.querySelector('.tile-bg-base'),
+        bgNextEl: el.querySelector('.tile-bg-next'),
+        bgFadeTimer: null,
+        paletteKey: null,
+        palettePolarity: null,
+        lastColorPct: null,
         flashEl: el.querySelector('.tile-flash'),
         priceEl: el.querySelector('.tile-price'),
         chgEl: el.querySelector('.tile-chg'),
-        mainMetricEl: el.querySelector('.tile-metric-main'),
+        chgPillEl: el.querySelector('.tile-chg-pill'),
+        volTagEl: el.querySelector('.tile-vol-tag'),
+        mainMetricEl: el.querySelector('.tile-metric-val'),
         subMetricEl: el.querySelector('.tile-metric-sub'),
         badgeEl: el.querySelector('.tile-anomaly-badge'),
         visible: true,
@@ -3078,37 +3291,87 @@ html, body {
     treemapLayer.appendChild(frag);
   }
 
+  function applyTileGradientSmooth(t, palette, instant = false) {
+    if (t.paletteKey === palette.key) return;
+    const isFirst = t.paletteKey === null;
+    t.paletteKey = palette.key;
+    t.palettePolarity = palette.polarity;
+    t.el.style.backgroundColor = palette.base;
+
+    if (isFirst || instant || reducedMotion) {
+      clearTimeout(t.bgFadeTimer);
+      t.bgBaseEl.style.backgroundImage = palette.grad;
+      t.bgNextEl.style.transition = 'none';
+      t.bgNextEl.style.opacity = '0';
+      return;
+    }
+
+    clearTimeout(t.bgFadeTimer);
+    t.bgNextEl.style.transition = 'none';
+    t.bgNextEl.style.opacity = '0';
+    t.bgNextEl.style.backgroundImage = palette.grad;
+    void t.bgNextEl.offsetWidth;
+    t.bgNextEl.style.transition = 'opacity 800ms ease';
+    t.bgNextEl.style.opacity = '1';
+
+    t.bgFadeTimer = setTimeout(() => {
+      t.bgBaseEl.style.backgroundImage = palette.grad;
+      t.bgNextEl.style.transition = 'none';
+      t.bgNextEl.style.opacity = '0';
+    }, 820);
+  }
+
   function updateTileDOM(sym, flashDir = 0) {
     const t = tileMap.get(sym);
     const c = state.coins.get(sym);
     if (!t || !c) return;
 
-    t.el.style.backgroundColor = getTileColor(c.change24hPct);
+    // Single source of truth: exact same numeric change24hPct drives BOTH displayed text and tile gradient
+    const displayedPct = Number.isFinite(c.change24hPct) ? c.change24hPct : 0;
+    const targetPalette = resolveTrendPalette(displayedPct);
+
+    // Suppress micro-jitter (< 0.05%) tier bouncing ONLY when polarity/sign stays identical; NEVER allow sign/color mismatch
+    const polarityMismatch = t.palettePolarity !== targetPalette.polarity;
+    const significantDelta = t.lastColorPct === null || Math.abs(displayedPct - t.lastColorPct) >= 0.05;
+    if (polarityMismatch || significantDelta || t.paletteKey === null) {
+      applyTileGradientSmooth(t, targetPalette, t.paletteKey === null);
+      t.lastColorPct = displayedPct;
+    }
+
     t.el.classList.toggle('is-fav', state.favorites.has(sym));
     t.el.classList.toggle('is-anomaly', !!c.anomalyType);
     if (c.anomalyType) t.badgeEl.textContent = getAnomalyLabel(c.anomalyType);
 
+    const toneCls = targetPalette.toneCls;
+    const formattedChg = formatChange(displayedPct);
     t.priceEl.textContent = formatPrice(c.lastPrice);
-    t.chgEl.textContent = formatChange(c.change24hPct);
-    t.chgEl.className = 'tile-chg num ' + (c.change24hPct > 0.08 ? 'is-up' : c.change24hPct < -0.08 ? 'is-down' : 'is-flat');
+    t.priceEl.className = 'tile-price num ' + toneCls;
+    t.chgEl.textContent = formattedChg;
+    t.chgEl.className = 'tile-chg num ' + toneCls;
+    t.chgPillEl.textContent = formattedChg;
+    t.chgPillEl.className = 'tile-chg-pill num ' + toneCls;
 
-    // Metric footer adapts to current weight mode
+    // Metric footer (no Chinese prefix "额"; subtle "VOL" tag only on large tiles)
     const extremeFr = Math.abs(c.fundingRate) >= 0.0003;
     if (state.weightMode === 'volume') {
-      t.mainMetricEl.textContent = '额 ' + formatVolume(c.quoteVolume24h);
+      t.volTagEl.textContent = 'VOL';
+      t.mainMetricEl.textContent = formatVolume(c.quoteVolume24h);
       t.subMetricEl.textContent = formatFunding(c.fundingRate);
       t.subMetricEl.classList.toggle('extreme', extremeFr);
     } else if (state.weightMode === 'volatility') {
-      t.mainMetricEl.textContent = '振幅 ' + c.volatility24hPct.toFixed(2) + '%';
+      t.volTagEl.textContent = 'AMP';
+      t.mainMetricEl.textContent = c.volatility24hPct.toFixed(2) + '%';
       t.subMetricEl.textContent = formatVolume(c.quoteVolume24h);
       t.subMetricEl.classList.remove('extreme');
     } else {
-      t.mainMetricEl.textContent = '费率 ' + formatFunding(c.fundingRate);
+      t.volTagEl.textContent = 'FR';
+      t.mainMetricEl.textContent = formatFunding(c.fundingRate);
       t.subMetricEl.textContent = formatVolume(c.quoteVolume24h);
       t.subMetricEl.classList.toggle('extreme', extremeFr);
     }
 
-    if (flashDir !== 0 && !reducedMotion) {
+    // Opt-in subtle shimmer only (OFF by default)
+    if (state.flashEnabled && flashDir !== 0 && !reducedMotion) {
       t.flashEl.classList.remove('flash-up', 'flash-down');
       void t.flashEl.offsetWidth;
       t.flashEl.classList.add(flashDir > 0 ? 'flash-up' : 'flash-down');
@@ -3278,9 +3541,10 @@ html, body {
       if (c.change24hPct >= 0) up++; else down++;
     });
     const el = document.getElementById('sentiment-text');
-    const bar = document.getElementById('sentiment-bar-up');
-    if (el) el.innerHTML = `<span class="up-c">涨 ${up}</span> / <span class="dn-c">跌 ${down}</span>`;
-    if (bar) bar.style.width = `${(up / Math.max(1, up + down)) * 100}%`;
+    const upPct = (up / Math.max(1, up + down)) * 100;
+    if (el) {
+      el.innerHTML = `<span class="up-c">${up}</span><span class="sentiment-bar"><span class="sentiment-bar-up" id="sentiment-bar-up" style="width:${upPct.toFixed(1)}%"></span></span><span class="dn-c">${down}</span>`;
+    }
   }
 
   /* ================================================================
@@ -4566,19 +4830,30 @@ html, body {
     if (!r) {
       const anyTesting = ROUTES.some(rt => rt.status === 'testing');
       dot.className = 'net-dot ' + (anyTesting ? 'warn' : 'offline');
-      txt.textContent = anyTesting ? '竞速测速…' : '离线快照';
+      txt.textContent = anyTesting ? '测速' : '离线';
       if (connSt) connSt.textContent = anyTesting ? '状态：5 路并行测速中' : '状态：离线降级 · 等待重连';
       return;
     }
 
     if (DataEngine.wsConnected) {
       dot.className = 'net-dot';
-      txt.textContent = `${r.short} WS · ${r.rtt ?? '--'}ms`;
-      if (connSt) connSt.textContent = `已连接：${r.name} 实时推流`;
+      txt.textContent = `${r.rtt != null ? r.rtt + 'ms' : '在线'}`;
+      if (connSt) connSt.textContent = `当前线路：${r.name} · ${r.rtt ?? '--'}ms`;
     } else {
       dot.className = 'net-dot warn';
-      txt.textContent = `${r.short} · 重连中`;
+      txt.textContent = '重连';
       if (connSt) connSt.textContent = `连接中：${r.name} WebSocket`;
+    }
+  }
+
+  function syncSettingsUI() {
+    document.querySelectorAll('#pace-group .pace-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.ms) === state.refreshIntervalMs);
+    });
+    const fl = document.getElementById('flash-switch');
+    if (fl) {
+      fl.classList.toggle('on', state.flashEnabled);
+      fl.setAttribute('aria-checked', state.flashEnabled ? 'true' : 'false');
     }
   }
 
@@ -4750,14 +5025,35 @@ html, body {
       if (state.filterMode === 'favorites') recomputeLayout(true);
     });
 
-    // Network Modal
+    // Network & Display Settings Modal
     const netBackdrop = document.getElementById('net-backdrop');
     const proxyInput = document.getElementById('proxy-input');
     proxyInput.value = state.proxyPrefix;
+    syncSettingsUI();
+
+    document.getElementById('pace-group').addEventListener('click', e => {
+      const btn = e.target.closest('.pace-btn');
+      if (!btn) return;
+      const ms = Number(btn.dataset.ms);
+      if (state.refreshIntervalMs === ms) return;
+      state.refreshIntervalMs = ms;
+      try { localStorage.setItem(STORAGE_KEYS.REFRESH, String(ms)); } catch (_) {}
+      SFX.playRatchet();
+      syncSettingsUI();
+      restartThrottleLoop();
+    });
+
+    document.getElementById('flash-switch').addEventListener('click', () => {
+      state.flashEnabled = !state.flashEnabled;
+      try { localStorage.setItem(STORAGE_KEYS.FLASH, state.flashEnabled ? '1' : '0'); } catch (_) {}
+      SFX.playRatchet();
+      syncSettingsUI();
+    });
 
     document.getElementById('net-pill').addEventListener('click', e => {
       spawnRipple(e.currentTarget, e.clientX, e.clientY);
       SFX.playRatchet();
+      syncSettingsUI();
       renderNetworkModal();
       netBackdrop.classList.add('open');
     });
@@ -4820,6 +5116,7 @@ html, body {
     initStageInteractions();
     wireControls();
     updateSentimentBar();
+    restartThrottleLoop();
 
     // Initial layout & ResizeObserver for rotation / iPad Split View / window resize
     recomputeLayout(false);
