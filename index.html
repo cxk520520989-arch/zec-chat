@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ZEC 终端" />
+<meta name="theme-color" content="#080A0E" />
+<title>ZEC-USDT-SWAP · 一体化实时交易终端</title>
+<style>
+:root{
+  --bg:#080A0E;
+  --panel:#0E1219;
+  --card:#131822;
+  --card2:#18202D;
+  --bd:rgba(255,255,255,0.07);
+  --bd-hi:rgba(227,192,125,0.42);
+  --fg:#EEF2F8;
+  --muted:#8A96A8;
+  --up:#18C9A8;
+  --dn:#F0526E;
+  --gold:#E3C07D;
+  --ema50:#7A9CE0;
+  --ema200:#C084FC;
+  --glass:rgba(14,18,25,0.80);
+  --ease:cubic-bezier(0.22,1,0.36,1);
+  --spring:cubic-bezier(0.34,1.35,0.64,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;
+  background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  font-size:12.5px;line-height:1.38;-webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* Global Interactive Ripple + Press Spring */
+.tap{position:relative;overflow:hidden;transition:transform .16s var(--spring),border-color .18s ease,background-color .18s ease}
+.tap:active{transform:scale(0.96)}
+.ripple-wave{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(227,192,125,0.34) 0%,rgba(24,201,168,0.12) 55%,transparent 72%);
+  transform:translate(-50%,-50%) scale(0);opacity:0.9;
+  animation:ripAnim .52s var(--ease) forwards;
+}
+@keyframes ripAnim{to{transform:translate(-50%,-50%) scale(2.8);opacity:0}}
+
+/* Top 2px Neon Progress Sweep */
+#top-progress{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:200;pointer-events:none;
+  opacity:0;transition:opacity .18s ease;overflow:hidden;
+}
+#top-progress.on{opacity:1}
+#top-progress i{
+  display:block;height:100%;width:42%;
+  background:linear-gradient(90deg,transparent,var(--up),var(--gold),var(--dn),transparent);
+  transform:translateX(-110%);
+}
+#top-progress.on i{animation:neonSweep 1s var(--ease) infinite}
+@keyframes neonSweep{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
+
+/* Shell */
+#shell{
+  display:flex;flex-direction:column;width:100%;height:100%;
+  padding-top:env(safe-area-inset-top);
+}
+
+/* Command Topbar */
+#topbar{
+  flex-shrink:0;z-index:40;
+  background:var(--glass);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--bd);
+  padding:6px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:50px;
+}
+.tb-brand{display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:0}
+.sym-wrap{display:flex;align-items:center;gap:6px}
+.sym-gem{
+  width:8px;height:8px;border-radius:2px;transform:rotate(45deg);
+  background:linear-gradient(135deg,var(--gold),#B88D44);
+  box-shadow:0 0 10px rgba(227,192,125,0.55);flex-shrink:0;
+}
+.sym-title{font-weight:700;font-size:14px;letter-spacing:0.01em;white-space:nowrap}
+.sym-perp{
+  font-size:9.5px;font-weight:700;color:var(--gold);
+  background:rgba(227,192,125,0.12);border:1px solid rgba(227,192,125,0.24);
+  padding:1px 5px;border-radius:5px;
+}
+
+/* Mechanical Odometer Price */
+.odo-wrap{
+  display:flex;align-items:center;gap:8px;
+}
+#odo-price{
+  display:inline-flex;align-items:center;
+  font-size:19px;font-weight:800;letter-spacing:-0.02em;
+  padding:2px 6px;border-radius:8px;
+  transition:background-color .2s ease,box-shadow .2s ease,color .2s ease;
+}
+#odo-price.flash-up{background:rgba(24,201,168,0.20);box-shadow:0 0 16px rgba(24,201,168,0.32);color:var(--up)}
+#odo-price.flash-dn{background:rgba(240,82,110,0.20);box-shadow:0 0 16px rgba(240,82,110,0.32);color:var(--dn)}
+.odo-col{
+  display:inline-block;height:1.18em;overflow:hidden;line-height:1.18em;vertical-align:top;
+}
+.odo-reel{
+  display:flex;flex-direction:column;will-change:transform;
+  transition:transform .26s var(--ease);
+}
+.odo-reel span{height:1.18em;line-height:1.18em;text-align:center}
+.odo-sep{display:inline-block;line-height:1.18em}
+
+.range-meta{display:flex;flex-direction:column;gap:2px}
+.chg-row{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.chg-pill{padding:1px 6px;border-radius:5px}
+.c-up{color:var(--up);background:rgba(24,201,168,0.12)}
+.c-dn{color:var(--dn);background:rgba(240,82,110,0.12)}
+.hl-bar{
+  width:84px;height:3px;border-radius:99px;background:rgba(255,255,255,0.08);
+  position:relative;overflow:hidden;
+}
+#hl-fill{
+  position:absolute;top:0;left:0;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--dn),var(--gold),var(--up));
+  transition:width .25s var(--ease);
+}
+
+/* Center/Right Controls */
+.tb-controls{
+  display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;
+}
+.scroll-strip{
+  display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;
+}
+.scroll-strip::-webkit-scrollbar{display:none}
+
+/* Sliding Capsule Group */
+.cap-group{
+  position:relative;display:inline-flex;align-items:center;
+  background:var(--card);border:1px solid var(--bd);border-radius:10px;
+  padding:2px;height:30px;flex-shrink:0;
+}
+.cap-slider{
+  position:absolute;top:2px;left:2px;height:24px;border-radius:7px;
+  background:linear-gradient(180deg,rgba(227,192,125,0.22),rgba(227,192,125,0.10));
+  border:1px solid rgba(227,192,125,0.36);
+  box-shadow:0 2px 8px rgba(0,0,0,0.35);
+  transition:transform .28s var(--spring),width .28s var(--spring);
+  pointer-events:none;z-index:1;
+}
+.cap-btn{
+  position:relative;z-index:2;border:0;background:transparent;color:var(--muted);
+  font:600 11px/1 inherit;padding:0 8px;height:24px;border-radius:7px;cursor:pointer;
+  transition:color .18s ease;white-space:nowrap;
+}
+.cap-btn.active{color:var(--gold)}
+
+/* Indicator Toggle Pills */
+.ind-group{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+.ind-btn{
+  border:1px solid var(--bd);background:var(--card);color:var(--muted);
+  font:600 10.5px/1 inherit;height:28px;padding:0 7px;border-radius:8px;
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;
+}
+.ind-btn i{width:6px;height:6px;border-radius:50%;opacity:.35;transition:opacity .18s}
+.ind-btn.on{color:var(--fg);background:var(--card2);border-color:rgba(227,192,125,0.3)}
+.ind-btn.on i{opacity:1}
+
+/* Network Capsule + Icons */
+.net-btn{
+  display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 9px;
+  border-radius:9px;background:var(--card);border:1px solid var(--bd);
+  color:var(--fg);font:600 11px/1 inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.net-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.net-btn.live .net-dot{background:var(--up);box-shadow:0 0 9px rgba(24,201,168,0.75)}
+.net-btn.warn .net-dot{background:var(--gold)}
+.net-btn.err .net-dot{background:var(--dn)}
+
+.icon-btn{
+  width:29px;height:29px;border-radius:9px;border:1px solid var(--bd);
+  background:var(--card);color:var(--muted);cursor:pointer;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.icon-btn.on{color:var(--gold);border-color:var(--bd-hi);background:var(--card2)}
+.icon-btn.spinning svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Network Race & Proxy Popover */
+#net-modal{
+  position:fixed;top:54px;right:12px;width:min(340px,calc(100vw - 24px));z-index:120;
+  background:rgba(14,18,25,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.11);border-radius:15px;
+  box-shadow:0 18px 48px rgba(0,0,0,0.65);
+  padding:12px;display:none;flex-direction:column;gap:9px;
+  transform-origin:top right;
+}
+#net-modal.open{display:flex;animation:popIn .22s var(--spring)}
+@keyframes popIn{from{opacity:0;transform:scale(0.94) translateY(-6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.nm-head{display:flex;align-items:center;justify-content:space-between}
+.nm-title{font-weight:700;font-size:12.5px}
+.src-list{display:flex;flex-direction:column;gap:5px}
+.src-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--bd);
+  cursor:pointer;font-size:11.5px;
+}
+.src-row.active{border-color:var(--bd-hi);background:var(--card2)}
+.src-name{display:flex;align-items:center;gap:6px;font-weight:600}
+.src-ms{font-size:11px;font-weight:600;color:var(--muted)}
+.proxy-box{
+  padding-top:8px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:5px;
+}
+.proxy-row{display:flex;gap:6px}
+.proxy-row input{
+  flex:1;min-width:0;height:30px;padding:0 9px;border-radius:8px;
+  background:var(--bg);border:1px solid var(--bd);color:var(--fg);font:11.5px inherit;outline:none;
+}
+.proxy-row input:focus{border-color:var(--bd-hi)}
+.sm-btn{
+  height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--bd-hi);
+  background:rgba(227,192,125,0.14);color:var(--gold);font:600 11px/1 inherit;cursor:pointer;white-space:nowrap;
+}
+
+/* Main Split Workspace */
+#workspace{
+  flex:1;min-height:0;display:flex;position:relative;overflow:hidden;
+}
+
+/* Left / Main Chart Stage */
+#chart-stage{
+  flex:1;min-width:0;min-height:0;position:relative;background:var(--bg);
+  touch-action:none;
+}
+#kline-canvas{display:block;width:100%;height:100%;cursor:crosshair}
+
+/* Smart Corner Crosshair OHLCV Card (Auto-dodges finger/cursor) */
+#cross-hud{
+  position:absolute;top:10px;left:10px;z-index:18;pointer-events:none;
+  background:rgba(14,18,25,0.84);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.10);border-radius:11px;
+  padding:7px 10px;min-width:196px;max-width:265px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.45);
+  opacity:0;transform:translateY(-4px);
+  transition:opacity .16s ease,transform .18s var(--ease),left .22s var(--ease),right .22s var(--ease);
+}
+#cross-hud.show{opacity:1;transform:translateY(0)}
+#cross-hud.right-side{left:auto;right:74px}
+.ch-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:11px}
+.ch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 10px;font-size:11px;color:var(--muted)}
+.ch-grid b{color:var(--fg);font-weight:600;margin-left:4px}
+
+/* Subchart Mode Switcher Overlay (Docked neatly at volume separator) */
+#sub-switcher{
+  position:absolute;left:10px;z-index:16;
+  display:inline-flex;align-items:center;padding:2px;border-radius:8px;
+  background:rgba(14,18,25,0.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--bd);height:24px;
+}
+#sub-slider{
+  position:absolute;top:2px;left:2px;height:18px;border-radius:6px;
+  background:rgba(227,192,125,0.18);border:1px solid rgba(227,192,125,0.34);
+  transition:transform .24s var(--spring),width .24s var(--spring);pointer-events:none;
+}
+.sub-btn{
+  position:relative;z-index:2;border:0;background:transparent;color:var(--muted);
+  font:600 10px/1 inherit;padding:0 8px;height:18px;cursor:pointer;
+}
+.sub-btn.active{color:var(--gold)}
+
+/* Reset View Floating Pill */
+#reset-view{
+  position:absolute;right:76px;bottom:34px;z-index:16;
+  height:27px;padding:0 10px;border-radius:99px;
+  background:rgba(19,24,34,0.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--bd-hi);color:var(--gold);font:600 10.5px/1 inherit;cursor:pointer;
+  opacity:0;pointer-events:none;transform:translateY(6px);
+  transition:opacity .2s ease,transform .2s var(--ease);
+}
+#reset-view.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+/* Right Resizable & Collapsible Glass Sidebar (iPad Landscape / Desktop) */
+#side-resizer{
+  width:5px;cursor:col-resize;flex-shrink:0;z-index:25;
+  background:transparent;position:relative;
+}
+#side-resizer::after{
+  content:"";position:absolute;top:0;bottom:0;left:2px;width:1px;background:var(--bd);
+  transition:background .18s;
+}
+#side-resizer:hover::after,#side-resizer.dragging::after{background:var(--gold)}
+#dashboard{
+  width:300px;min-width:250px;max-width:440px;flex-shrink:0;height:100%;
+  background:var(--glass);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:width .28s var(--ease),min-width .28s var(--ease),opacity .22s ease;
+}
+#dashboard.collapsed{width:0 !important;min-width:0 !important;opacity:0;pointer-events:none}
+#side-resizer.collapsed{display:none}
+
+/* Mobile Drawer Handle (Hidden on Desktop/iPad Landscape) */
+#drawer-handle{display:none}
+
+/* Dashboard Tabs */
+.dash-tabs{
+  position:relative;display:grid;grid-template-columns:repeat(3,1fr);
+  margin:10px 10px 8px;padding:3px;border-radius:10px;
+  background:var(--card);border:1px solid var(--bd);flex-shrink:0;
+}
+#tab-slider{
+  position:absolute;top:3px;left:3px;height:calc(100% - 6px);border-radius:7px;
+  background:linear-gradient(180deg,rgba(227,192,125,0.22),rgba(227,192,125,0.10));
+  border:1px solid rgba(227,192,125,0.36);
+  transition:transform .28s var(--spring),width .28s var(--spring);pointer-events:none;
+}
+.dtab-btn{
+  position:relative;z-index:2;border:0;background:transparent;color:var(--muted);
+  font:600 11.5px/1 inherit;height:28px;cursor:pointer;white-space:nowrap;
+}
+.dtab-btn.active{color:var(--gold)}
+
+.dash-scroll{
+  flex:1;min-height:0;overflow-y:auto;padding:2px 10px 14px;
+  display:flex;flex-direction:column;gap:9px;
+  overscroll-behavior:contain;
+}
+.dash-scroll::-webkit-scrollbar{width:4px}
+.dash-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:99px}
+.tab-pane{display:none;flex-direction:column;gap:9px}
+.tab-pane.active{display:flex;animation:paneIn .22s var(--ease)}
+@keyframes paneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Dashboard Cards */
+.d-card{
+  background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;
+}
+.d-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;
+  font-size:11px;font-weight:700;color:var(--fg);letter-spacing:0.02em;
+}
+.d-sub{font-size:10.5px;color:var(--muted);font-weight:500}
+
+/* Orderbook 5-Level Energy Bars */
+.ob-list{display:flex;flex-direction:column;gap:3px;font-size:11px}
+.ob-row{
+  position:relative;display:flex;justify-content:space-between;align-items:center;
+  padding:2.5px 6px;border-radius:5px;overflow:hidden;
+}
+.ob-fill{
+  position:absolute;top:0;bottom:0;right:0;pointer-events:none;
+  transition:width .22s var(--ease);
+}
+.ob-ask .ob-fill{background:rgba(240,82,110,0.16)}
+.ob-bid .ob-fill{background:rgba(24,201,168,0.16)}
+.ob-px{position:relative;z-index:1;font-weight:600}
+.ob-ask .ob-px{color:var(--dn)}.ob-bid .ob-px{color:var(--up)}
+.ob-sz{position:relative;z-index:1;color:var(--muted)}
+.ob-mid{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 6px;margin:2px 0;border-top:1px dashed var(--bd);border-bottom:1px dashed var(--bd);
+  font-size:11px;
+}
+
+/* Trade Tape */
+.tape-list{display:flex;flex-direction:column;gap:2.5px;max-height:112px;overflow:hidden;font-size:11px}
+.tape-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:2px 4px;border-radius:4px;
+}
+.tape-row.fresh{animation:tapePulse .45s ease}
+@keyframes tapePulse{from{background:rgba(227,192,125,0.16)}to{background:transparent}}
+
+/* Key Level Cards */
+.lvl-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lvl-card{
+  border-radius:10px;padding:8px 9px;background:var(--panel);border:1px solid var(--bd);cursor:pointer;
+}
+.lvl-card:hover,.lvl-card.active{
+  border-color:var(--bd-hi);background:var(--card2);
+  box-shadow:0 4px 16px rgba(0,0,0,0.4);
+}
+.lv-top{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700}
+.lv-px{font-size:14.5px;font-weight:700;margin-top:2px}
+.lv-foot{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:10px;color:var(--muted)}
+
+/* Tab 2: Multi-TF Matrix */
+.mtx-row{
+  padding:8px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--bd);
+  display:flex;flex-direction:column;gap:5px;
+}
+.mtx-top{display:flex;justify-content:space-between;align-items:center}
+.mtx-tf{font-weight:700;font-size:12px;color:var(--gold)}
+.mtx-badge{font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:5px}
+.mtx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;font-size:10.5px}
+.rsi-track{height:4px;border-radius:99px;background:rgba(255,255,255,0.08);position:relative;margin-top:3px;overflow:hidden}
+.rsi-fill{height:100%;border-radius:99px;transition:width .3s var(--ease)}
+
+.deriv-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.deriv-box{background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:8px 9px}
+
+/* Tab 3: Scenarios + Risk Calculator */
+.sc-card{
+  border-radius:11px;padding:9px 10px;background:var(--panel);border:1px solid var(--bd);
+  display:flex;flex-direction:column;gap:5px;font-size:11px;
+}
+.sc-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.sc-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.px-chip{
+  border:1px solid var(--bd);background:var(--card);color:var(--fg);
+  font:600 10.5px/1 inherit;padding:4px 7px;border-radius:6px;cursor:pointer;
+}
+.px-chip:hover{border-color:var(--bd-hi);color:var(--gold)}
+
+.risk-card{
+  border-radius:12px;padding:10px;background:linear-gradient(180deg,rgba(227,192,125,0.07),rgba(19,24,34,0.9));
+  border:1px solid rgba(227,192,125,0.24);display:flex;flex-direction:column;gap:7px;
+}
+.risk-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.rk-field{display:flex;flex-direction:column;gap:2px}
+.rk-field label{font-size:10px;color:var(--muted)}
+.rk-field input{
+  width:100%;height:28px;padding:0 7px;border-radius:7px;
+  background:var(--bg);border:1px solid var(--bd);color:var(--fg);font:600 11.5px inherit;outline:none;
+}
+.rk-field input:focus{border-color:var(--gold)}
+.risk-out{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:5px;
+  padding-top:6px;border-top:1px solid var(--bd);font-size:11px;
+}
+
+/* Mobile Portrait Layout (< 860px): 3-Detent Spring Bottom Drawer */
+@media (max-width:859px){
+  #topbar{
+    flex-direction:column;align-items:stretch;gap:5px;padding:5px 10px 6px;min-height:auto;
+  }
+  .tb-brand{justify-content:space-between}
+  .hl-bar{display:none}
+  #odo-price{font-size:17.5px}
+  .tb-controls{justify-content:space-between}
+  #side-toggle{display:none}
+  #side-resizer{display:none}
+  #chart-stage{padding-bottom:48px}
+  #reset-view{right:66px;bottom:80px}
+
+  #dashboard{
+    position:fixed;left:0;right:0;bottom:0;width:100% !important;min-width:100% !important;max-width:100% !important;
+    height:48px;z-index:35;border-top:1px solid rgba(255,255,255,0.11);
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -12px 36px rgba(0,0,0,0.58);
+    padding-bottom:env(safe-area-inset-bottom);
+    transition:height .34s var(--spring);
+    opacity:1 !important;pointer-events:auto !important;
+  }
+  #dashboard.dragging{transition:none}
+  #dashboard.detent-0{height:calc(48px + env(safe-area-inset-bottom))}
+  #dashboard.detent-1{height:46dvh}
+  #dashboard.detent-2{height:82dvh}
+
+  #drawer-handle{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    height:48px;flex-shrink:0;padding:4px 12px 6px;cursor:grab;touch-action:none;
+  }
+  .dh-pill{width:36px;height:4px;border-radius:99px;background:rgba(255,255,255,0.22);margin-bottom:5px}
+  .dh-row{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:11px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important}
+}
+</style>
+</head>
+<body>
+<div id="top-progress"><i></i></div>
+
+<div id="shell">
+  <!-- Minimalist Command Bar -->
+  <header id="topbar">
+    <div class="tb-brand">
+      <div class="sym-wrap">
+        <span class="sym-gem"></span>
+        <span class="sym-title">ZEC-USDT</span>
+        <span class="sym-perp">SWAP</span>
+      </div>
+      <div class="odo-wrap">
+        <div id="odo-price" class="num">--</div>
+        <div class="range-meta num">
+          <div class="chg-row">
+            <span id="live-chg" class="chg-pill c-up">--</span>
+            <span id="hl-txt" style="color:var(--muted);font-size:10px">--</span>
+          </div>
+          <div class="hl-bar" title="24h 高低区间位置"><div id="hl-fill" style="width:50%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tb-controls">
+      <div class="scroll-strip">
+        <div class="cap-group" id="tf-group">
+          <div class="cap-slider" id="tf-slider"></div>
+          <button class="cap-btn tap" data-tf="1m">1m</button>
+          <button class="cap-btn tap" data-tf="5m">5m</button>
+          <button class="cap-btn tap" data-tf="15m">15m</button>
+          <button class="cap-btn tap active" data-tf="1H">1H</button>
+          <button class="cap-btn tap" data-tf="4H">4H</button>
+          <button class="cap-btn tap" data-tf="1D">1D</button>
+        </div>
+
+        <div class="ind-group">
+          <button class="ind-btn tap on" data-ind="ema"><i style="background:var(--gold)"></i>EMA</button>
+          <button class="ind-btn tap on" data-ind="boll"><i style="background:#60A5FA"></i>BOLL</button>
+          <button class="ind-btn tap on" data-ind="sr"><i style="background:var(--up)"></i>关键位</button>
+          <button class="ind-btn tap on" data-ind="vma"><i style="background:var(--gold)"></i>量均</button>
+        </div>
+      </div>
+
+      <button id="net-btn" class="net-btn tap warn" title="行情线路测速与切换">
+        <span class="net-dot"></span>
+        <span id="net-label" class="num">测速中...</span>
+      </button>
+
+      <button id="sfx-btn" class="icon-btn tap" title="质感音效（默认静音）" aria-label="音效开关">
+        <svg id="sfx-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+
+      <button id="force-btn" class="icon-btn tap" title="一键强刷并重新测速" aria-label="一键强刷">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+
+      <button id="side-toggle" class="icon-btn tap on" title="折叠/展开右侧仪表盘" aria-label="侧栏切换">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Network Race & Custom Reverse Proxy Popover -->
+  <div id="net-modal">
+    <div class="nm-head">
+      <span class="nm-title">多源行情竞速与线路切换</span>
+      <div style="display:flex;gap:6px">
+        <button id="re-race-btn" class="sm-btn tap">重新竞速</button>
+        <button id="nm-close" class="icon-btn tap" style="width:26px;height:26px">✕</button>
+      </div>
+    </div>
+    <div class="src-list num" id="src-list"></div>
+    <div class="proxy-box">
+      <div class="d-sub">自定义内网反代前缀（可选，写入 localStorage 直连 OKX）</div>
+      <div class="proxy-row">
+        <input id="proxy-input" type="url" placeholder="例如 https://okx.your-domain.com" autocomplete="off" />
+        <button id="proxy-save" class="sm-btn tap">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="workspace">
+    <!-- Left / Primary Retina Canvas Stage -->
+    <div id="chart-stage">
+      <canvas id="kline-canvas"></canvas>
+
+      <!-- Smart Corner Frosted Crosshair OHLCV HUD -->
+      <div id="cross-hud" class="num">
+        <div class="ch-top">
+          <span id="ch-t" style="color:var(--gold);font-weight:700">--</span>
+          <span id="ch-chg" style="font-weight:700">--</span>
+        </div>
+        <div class="ch-grid">
+          <span>开<b id="ch-o">--</b></span>
+          <span>高<b id="ch-h">--</b></span>
+          <span>低<b id="ch-l">--</b></span>
+          <span>收<b id="ch-c">--</b></span>
+          <span>量<b id="ch-v">--</b></span>
+          <span>幅<b id="ch-amp">--</b></span>
+        </div>
+      </div>
+
+      <!-- Docked Sub-Chart Mode Switcher -->
+      <div id="sub-switcher">
+        <div id="sub-slider"></div>
+        <button class="sub-btn active" data-sub="vol">成交量</button>
+        <button class="sub-btn" data-sub="macd">MACD</button>
+        <button class="sub-btn" data-sub="rsi">RSI</button>
+      </div>
+
+      <button id="reset-view" class="tap">回到最新 ↦</button>
+    </div>
+
+    <!-- iPad Sidebar Resizer -->
+    <div id="side-resizer" title="左右拖动调整宽度"></div>
+
+    <!-- Right Glass Sidebar (iPad Landscape) / 3-Detent Spring Bottom Drawer (Phone Portrait) -->
+    <aside id="dashboard" class="detent-0">
+      <div id="drawer-handle">
+        <div class="dh-pill"></div>
+        <div class="dh-row num">
+          <div style="display:flex;gap:6px;align-items:center">
+            <span id="dh-s1" class="chg-pill c-up">S1 --</span>
+            <span id="dh-r1" class="chg-pill c-dn">R1 --</span>
+          </div>
+          <span id="dh-hint" style="color:var(--muted)">上拉仪表盘 · 盘口 / 指标 / 剧本</span>
+        </div>
+      </div>
+
+      <div class="dash-tabs" id="dash-tabs">
+        <div id="tab-slider"></div>
+        <button class="dtab-btn tap active" data-tab="t1">关键位&盘口</button>
+        <button class="dtab-btn tap" data-tab="t2">指标矩阵</button>
+        <button class="dtab-btn tap" data-tab="t3">多空剧本</button>
+      </div>
+
+      <div class="dash-scroll">
+        <!-- Tab 1: Key Levels + Live 5-Level Orderbook + Live Trade Pulse -->
+        <div class="tab-pane active" id="pane-t1">
+          <div class="d-card">
+            <div class="d-head"><span>关键位 R2 / R1 / S1 / S2</span><span class="d-sub">点击聚焦图面</span></div>
+            <div class="lvl-grid num" id="lvl-grid"></div>
+          </div>
+
+          <div class="d-card">
+            <div class="d-head"><span>实时 5 档盘口深度</span><span id="ob-spread" class="d-sub num">价差 --</span></div>
+            <div class="ob-list num" id="ob-asks"></div>
+            <div class="ob-mid num">
+              <strong id="ob-last" style="font-size:13px">--</strong>
+              <span id="ob-imb" class="d-sub">买/卖 --</span>
+            </div>
+            <div class="ob-list num" id="ob-bids"></div>
+          </div>
+
+          <div class="d-card">
+            <div class="d-head"><span>逐笔成交脉冲</span><span class="d-sub">价格 · 数量(ZEC) · 时间</span></div>
+            <div class="tape-list num" id="tape-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Multi-TF Indicator Matrix + Live Funding & OI -->
+        <div class="tab-pane" id="pane-t2">
+          <div class="deriv-grid num">
+            <div class="deriv-box">
+              <div class="d-sub">资金费率 · 倒计时</div>
+              <div id="fd-val" style="font-size:15px;font-weight:800;margin-top:2px">--</div>
+              <div id="fd-cd" class="d-sub" style="margin-top:2px">--:--:--</div>
+            </div>
+            <div class="deriv-box">
+              <div class="d-sub">合约持仓量 OI</div>
+              <div id="oi-val" style="font-size:15px;font-weight:800;margin-top:2px">--</div>
+              <div id="oi-usd" class="d-sub" style="margin-top:2px">--</div>
+            </div>
+          </div>
+
+          <div class="d-card" style="padding:8px">
+            <div class="d-head" style="padding:0 2px"><span>多周期共振矩阵</span><span class="d-sub">15m / 1H / 4H / 1D</span></div>
+            <div id="mtx-list" style="display:flex;flex-direction:column;gap:7px" class="num"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Dynamic Bull/Bear Scenarios + Risk-Based Position Sizer -->
+        <div class="tab-pane" id="pane-t3">
+          <div id="sc-list" style="display:flex;flex-direction:column;gap:8px" class="num"></div>
+
+          <div class="risk-card num">
+            <div class="d-head" style="margin-bottom:0">
+              <span style="color:var(--gold)">一键以损定仓测算</span>
+              <span class="d-sub">点上方价位快速填入</span>
+            </div>
+            <div class="risk-inputs">
+              <div class="rk-field"><label>单笔风险 ($)</label><input id="rk-loss" type="number" value="100" step="10" min="1" /></div>
+              <div class="rk-field"><label>开仓价</label><input id="rk-entry" type="number" step="0.1" /></div>
+              <div class="rk-field"><label>止损价</label><input id="rk-stop" type="number" step="0.1" /></div>
+            </div>
+            <div class="risk-out" id="rk-out"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// 1. Embedded 6-TF Real OKX Fallback Snapshot (0ms Offline-Safe Guarantee)
+// ============================================================================
+const FALLBACK = {"ts":1798363652367,"tk":{"last":812.81,"open24h":807.81,"high24h":818.88,"low24h":793.07,"vol24h":793099.8},"fd":{"rate":3.4515670837e-05,"nextTs":1798387200000},"oi":{"ccy":191905.0,"usd":156018749.0},"bk":{"asks":[[812.81,44.33],[812.82,13.29],[812.83,0.24],[812.84,0.08],[812.85,0.86]],"bids":[[812.8,2.95],[812.77,0.01],[812.74,12.6],[812.73,3.5],[812.72,1.78]]},"tr":[[812.81,0.22,1,1798363652827],[812.81,0.01,1,1798363652827],[812.81,0.02,0,1798363652639],[812.81,0.01,0,1798363652639],[812.81,0.14,0,1798363652639],[812.81,1.79,1,1798363652164],[812.81,0.02,1,1798363652164],[812.81,0.05,1,1798363652164],[812.81,0.01,1,1798363652164],[812.81,0.01,1,1798363652164],[812.81,0.01,1,1798363652164],[812.81,0.66,1,1798363652164],[812.8,0.01,1,1798363651899],[812.79,0.01,1,1798363651899]],"b":{"1m":{"t0":1798358580,"dt":60,"r":[[809.16,809.63,809.12,809.14,366.3],[809.14,809.25,809.0,809.01,613.6],[809.01,809.07,807.19,808.1,2155.1],[808.1,808.76,807.82,808.12,772.8],[808.12,808.95,808.11,808.46,829.0],[808.46,808.93,808.24,808.56,282.4],[808.55,809.99,808.55,809.72,1887.7],[809.72,809.75,808.43,808.44,348.8],[808.43,808.44,808.18,808.24,280.6],[808.24,809.38,808.03,809.02,815.0],[809.01,809.19,808.56,808.56,404.7],[808.57,809.74,808.44,809.32,637.4],[809.31,809.65,809.06,809.12,286.7],[809.1,809.16,808.5,808.71,340.3],[808.71,809.2,808.41,808.41,104.9],[808.4,810.43,808.32,809.78,639.8],[809.79,810.16,809.44,809.6,360.4],[809.61,809.61,808.94,809.06,198.3],[809.06,809.55,809.05,809.31,178.0],[809.31,809.52,809.21,809.43,172.6],[809.44,810.4,809.44,810.36,417.7],[810.37,810.76,810.25,810.65,428.1],[810.66,814.15,810.66,813.73,5143.2],[813.71,814.38,812.57,813.2,2175.9],[813.2,813.99,812.64,812.64,915.6],[812.64,813.13,811.88,812.76,701.1],[812.77,813.31,812.7,813.07,668.7],[813.07,813.23,812.16,812.5,361.8],[812.5,812.8,811.62,812.8,510.8],[812.8,813.39,811.89,812.0,658.8],[812.03,812.35,811.77,811.98,365.1],[811.99,811.99,811.02,811.02,681.0],[811.02,811.59,810.8,811.56,531.2],[811.6,812.15,811.05,811.41,535.2],[811.39,811.4,810.65,810.73,564.5],[810.73,811.36,810.71,811.21,595.1],[811.22,811.81,811.11,811.44,315.5],[811.44,812.12,811.17,812.06,477.8],[812.05,812.88,811.72,812.88,3201.2],[812.87,814.66,812.66,813.86,2727.0],[813.87,814.34,813.24,813.61,916.5],[813.61,814.68,813.53,814.34,1036.8],[814.33,814.33,812.9,813.2,956.7],[813.21,814.26,813.18,813.46,902.8],[813.47,815.6,813.32,813.4,1928.9],[813.41,814.1,812.97,812.99,483.2],[812.98,814.5,812.97,814.5,557.7],[814.5,814.52,813.87,814.21,428.7],[814.21,815.34,814.18,815.21,2575.7],[815.2,815.34,814.25,814.89,1390.6],[814.89,815.13,814.33,814.61,1200.3],[814.61,815.39,814.56,815.23,953.3],[815.23,816.89,815.07,815.67,4180.5],[815.64,818.88,815.57,817.15,7181.4],[817.14,817.22,815.92,816.01,1341.6],[816.02,816.16,815.26,815.74,709.8],[815.73,816.14,815.08,815.22,339.7],[815.22,815.22,813.69,814.16,1273.6],[814.17,816.09,814.17,815.99,665.8],[815.98,816.39,814.5,814.59,977.5],[814.59,815.75,814.55,815.48,344.6],[815.48,815.58,814.39,814.47,544.1],[814.46,814.89,811.63,812.56,3619.4],[812.57,813.09,812.49,813.0,495.8],[813.0,813.42,812.89,813.05,593.6],[813.03,813.45,812.86,813.45,293.4],[813.44,813.79,813.11,813.79,557.6],[813.79,814.07,812.64,812.64,433.0],[812.64,812.99,812.6,812.82,450.3],[812.81,813.35,812.81,813.15,175.3],[813.15,813.44,812.86,813.27,200.7],[813.27,814.46,813.27,814.27,439.9],[814.27,815.28,813.6,813.73,1178.0],[813.74,813.78,812.8,813.09,585.4],[813.08,813.27,812.65,812.95,344.1],[812.95,813.39,812.57,812.57,252.8],[812.58,812.94,812.55,812.68,216.1],[812.7,813.6,812.7,813.35,475.5],[813.35,813.51,813.1,813.22,144.4],[813.22,814.35,813.21,813.56,212.5],[813.57,814.3,813.05,813.06,636.6],[813.06,813.23,812.78,813.17,720.3],[813.18,813.71,813.1,813.52,288.0],[813.55,813.97,813.47,813.7,435.7],[813.71,813.71,812.69,812.81,786.5]]},"5m":{"t0":1798338300,"dt":300,"r":[[800.05,801.19,799.65,799.65,1204.9],[799.64,800.64,798.23,798.97,1940.7],[798.98,801.18,798.93,800.51,3072.8],[800.5,802.0,799.03,801.68,2084.2],[801.67,802.51,801.07,801.13,1212.5],[801.12,801.97,800.25,800.35,1360.8],[800.34,800.9,799.77,800.05,778.1],[800.05,801.2,798.5,800.77,2659.5],[800.78,803.3,800.78,802.76,4889.3],[802.77,805.28,802.77,804.56,4878.8],[804.56,804.67,802.76,803.8,1892.4],[803.81,804.75,803.14,803.6,1254.2],[803.58,804.26,803.13,803.6,780.8],[803.59,804.42,802.8,804.01,1054.0],[804.0,804.55,803.44,803.95,1273.3],[803.95,803.95,802.88,803.28,1097.2],[803.28,804.07,803.12,803.46,1355.8],[803.46,805.45,802.87,804.25,2828.9],[804.24,807.78,804.24,806.28,4964.5],[806.23,807.19,805.52,806.33,2720.5],[806.35,811.38,806.35,807.37,10225.5],[807.37,808.25,805.88,806.61,4981.8],[806.6,807.63,806.0,807.28,2614.1],[807.27,807.77,806.6,806.91,1619.5],[806.92,806.99,804.55,805.45,1978.9],[805.46,806.66,804.3,806.3,2544.6],[806.29,807.25,805.59,807.23,1598.4],[807.23,809.02,807.12,807.27,2697.3],[807.28,807.28,805.6,806.27,1442.6],[806.27,807.37,806.26,806.86,974.6],[806.87,807.47,806.61,806.67,583.6],[806.67,808.82,806.67,808.13,2478.2],[808.13,808.8,806.74,807.43,1295.1],[807.42,808.5,807.42,808.36,1392.3],[808.35,808.98,807.19,807.35,1600.3],[807.36,808.06,807.0,807.32,780.0],[807.3,808.43,806.92,808.43,1335.3],[808.43,810.3,808.22,808.72,4748.1],[808.72,809.05,808.26,808.77,913.8],[808.85,810.91,808.66,809.36,1830.2],[809.37,810.76,808.76,809.33,1788.6],[809.33,809.49,807.73,808.52,2128.2],[808.52,808.87,806.8,807.1,2533.2],[807.11,807.79,806.75,806.96,1571.9],[806.97,808.12,806.96,807.15,1413.3],[807.14,807.45,806.47,807.27,1546.3],[807.3,808.4,806.57,807.13,1687.7],[807.12,807.15,805.5,806.5,2344.1],[806.49,807.37,806.05,806.06,869.3],[806.06,808.25,806.05,807.98,1535.6],[807.99,813.47,807.99,809.66,8547.8],[809.66,810.43,809.24,809.97,2201.4],[809.97,810.55,809.22,809.36,1551.7],[809.36,809.59,808.5,808.63,1261.8],[808.63,809.84,808.31,809.48,1495.9],[809.48,811.87,809.42,811.73,5196.9],[811.72,811.72,809.32,809.46,1311.5],[809.46,811.8,809.28,810.73,1983.7],[810.72,811.49,808.81,809.68,2250.9],[809.67,812.11,809.44,809.49,2790.1],[809.45,809.9,808.6,809.71,2915.7],[809.71,810.28,808.85,809.79,1488.7],[809.78,815.98,809.67,811.54,12026.0],[811.54,815.4,811.37,812.69,5953.9],[812.68,812.7,810.6,810.6,2731.5],[810.6,811.87,810.37,811.58,2340.7],[811.57,811.71,810.98,811.39,1663.3],[811.39,811.52,808.96,809.01,4438.4],[809.01,809.99,807.19,809.72,5926.9],[809.72,809.75,808.03,809.32,2486.5],[809.31,810.43,808.32,809.6,1732.0],[809.61,810.76,808.94,810.65,1394.7],[810.66,814.38,810.66,813.07,9604.5],[813.07,813.39,811.02,811.02,2577.5],[811.02,812.15,810.65,811.44,2541.6],[811.44,814.68,811.17,814.34,8359.2],[814.33,815.6,812.9,814.5,4829.3],[814.5,815.39,813.87,815.23,6548.6],[815.23,818.88,815.07,815.22,13753.0],[815.22,816.39,813.69,814.47,3805.6],[814.46,814.89,811.63,813.79,5559.8],[813.79,814.46,812.6,814.27,1699.3],[814.27,815.28,812.55,812.68,2576.4],[812.7,814.35,812.7,813.17,2189.3],[813.18,813.97,812.69,812.81,1511.5]]},"15m":{"t0":1798287300,"dt":900,"r":[[806.46,808.61,805.07,807.62,6462.5],[807.63,807.77,805.73,805.99,4159.5],[805.97,807.77,805.36,807.35,3332.5],[807.35,817.44,807.23,813.69,32690.0],[813.66,815.5,809.59,811.27,14240.1],[811.29,813.72,810.23,810.78,7995.0],[810.78,814.08,810.67,813.2,6840.2],[813.21,815.2,811.1,811.34,11143.0],[811.33,812.19,809.0,809.41,6681.8],[809.41,810.0,806.11,808.42,13391.2],[808.42,809.2,805.02,807.99,6353.2],[807.98,810.36,806.19,809.63,4617.0],[809.64,811.29,807.76,807.86,7600.8],[807.86,807.94,802.76,804.35,11338.2],[804.39,805.72,803.65,804.85,5575.2],[804.86,806.8,801.21,801.72,12519.3],[801.73,804.9,800.83,802.53,7401.1],[802.56,805.23,802.18,804.71,4139.1],[804.7,804.79,801.31,802.71,3900.3],[802.7,806.24,802.31,805.46,4887.2],[805.47,807.58,804.76,806.31,4832.9],[806.31,806.83,801.69,802.37,6993.4],[802.36,804.49,802.08,804.49,2584.0],[804.49,813.19,804.17,807.93,15496.8],[807.93,810.28,807.52,809.09,4978.9],[809.09,812.84,807.35,809.75,8697.6],[809.75,810.7,808.47,808.61,2893.6],[808.61,808.73,802.15,805.09,8581.3],[805.1,807.04,803.73,805.26,3112.8],[805.26,806.29,804.61,805.86,2141.5],[805.88,809.18,805.19,807.95,4081.4],[807.94,808.18,803.66,805.11,2987.8],[805.11,805.33,803.53,804.9,3094.2],[804.9,808.58,804.89,806.34,3400.1],[806.34,808.33,806.31,808.12,2896.3],[808.11,808.24,805.05,806.03,2020.1],[806.03,806.22,798.14,799.04,14510.3],[799.05,801.38,797.56,800.4,9729.3],[800.39,801.71,799.36,800.5,3165.0],[800.52,804.79,800.44,801.2,6062.1],[801.18,801.59,793.07,797.02,12514.4],[797.02,801.88,796.01,801.1,5695.9],[801.09,804.6,801.08,804.13,10587.5],[804.12,805.68,802.09,802.27,5364.4],[802.28,803.89,802.23,803.42,1851.9],[803.45,804.38,802.78,803.33,2508.5],[803.33,804.8,802.67,803.86,3047.5],[803.86,804.75,802.48,804.32,5857.8],[804.26,807.92,803.56,806.78,10448.2],[806.78,807.46,804.5,804.8,3992.0],[804.77,806.24,799.87,800.68,14637.5],[800.59,801.66,798.83,799.69,9426.7],[799.68,803.2,798.64,801.86,4626.7],[801.87,802.49,800.3,800.78,2758.2],[800.77,801.8,799.7,801.6,3252.8],[801.56,805.48,798.87,800.01,13615.8],[800.01,801.19,797.52,799.65,8312.9],[799.64,802.0,798.23,801.68,7097.6],[801.67,802.51,799.77,800.05,3351.4],[800.05,805.28,798.5,804.56,12427.6],[804.56,804.75,802.76,803.6,3927.3],[803.59,804.55,802.8,803.28,3424.5],[803.28,807.78,802.87,806.28,9149.2],[806.23,811.38,805.52,806.61,17927.9],[806.6,807.77,804.55,805.45,6212.5],[805.46,809.02,804.3,807.27,6840.3],[807.28,807.47,805.6,806.67,3000.8],[806.67,808.82,806.67,808.36,5165.6],[808.35,808.98,806.92,808.43,3715.6],[808.43,810.91,808.22,809.36,7492.0],[809.37,810.76,806.8,807.1,6450.0],[807.11,808.12,806.47,807.27,4531.5],[807.3,808.4,805.5,806.06,4901.1],[806.06,813.47,806.05,809.97,12284.8],[809.97,810.55,808.31,809.48,4309.4],[809.48,811.87,809.28,810.73,8492.1],[810.72,812.11,808.6,809.71,7956.7],[809.71,815.98,808.85,812.69,19468.6],[812.68,812.7,810.37,811.39,6735.5],[811.39,811.52,807.19,809.32,12851.9],[809.31,814.38,808.32,813.07,12731.2],[813.07,814.68,810.65,814.34,13478.3],[814.33,818.88,812.9,815.22,25130.8],[815.22,816.39,811.63,814.27,11064.6],[814.27,815.28,812.55,812.81,6277.2]]},"1H":{"t0":1798059600,"dt":3600,"r":[[728.79,730.67,712.17,716.74,66219.4],[716.73,732.0,715.03,716.21,57221.2],[716.21,718.72,707.27,712.53,54634.1],[712.52,713.12,701.6,706.86,54585.1],[706.83,710.06,700.22,707.85,53031.4],[707.86,711.09,702.07,704.4,37299.4],[704.43,706.42,701.27,704.5,36625.5],[704.52,716.23,703.69,714.16,51130.3],[714.15,728.17,711.53,723.67,93920.1],[723.7,728.96,718.7,722.42,71783.6],[722.41,729.99,721.81,726.38,47422.1],[726.39,736.0,724.54,729.48,88576.2],[729.49,764.97,726.12,763.38,166458.9],[763.41,766.49,742.82,749.02,145756.6],[749.01,755.3,744.07,752.55,72054.1],[752.55,756.21,748.6,753.71,56837.1],[753.71,763.66,748.26,757.28,101692.9],[757.27,776.99,747.01,769.08,174218.3],[769.09,783.74,757.5,768.22,191063.4],[768.22,779.59,764.67,770.89,88981.7],[770.86,798.97,767.3,782.72,161182.2],[782.73,784.85,754.05,759.14,156951.7],[759.13,761.0,747.0,748.48,70970.9],[748.48,762.4,742.43,758.36,69633.1],[758.36,770.38,754.23,765.54,54266.2],[765.5,821.25,764.0,804.56,210485.8],[804.55,815.68,795.91,807.95,96567.8],[807.95,813.92,802.26,811.8,65250.2],[811.8,814.98,800.55,807.68,52777.5],[807.69,817.97,804.66,806.98,58377.8],[806.99,826.47,802.5,818.56,94631.8],[818.55,820.03,804.47,807.4,67971.9],[807.4,814.99,806.01,813.4,45145.6],[813.39,821.0,810.22,814.44,48977.7],[814.45,820.78,800.11,815.27,127764.4],[815.27,827.39,813.17,822.32,99325.2],[822.28,822.6,814.68,817.65,50841.0],[817.66,826.99,811.22,819.7,82870.6],[819.64,825.0,813.51,823.85,51642.2],[823.86,826.99,817.58,819.36,43783.9],[819.36,819.5,793.0,807.8,189004.7],[807.81,814.98,795.45,800.25,97432.4],[800.26,803.52,786.48,795.84,109105.6],[795.85,807.73,792.44,804.11,73704.3],[804.11,805.4,795.45,799.63,42705.5],[799.64,806.99,796.34,802.34,31771.4],[802.35,804.53,799.83,802.09,16718.5],[802.09,806.47,799.19,803.01,27711.5],[803.01,823.7,800.26,817.89,84327.5],[817.89,837.06,811.81,814.75,93861.6],[814.72,821.4,810.14,810.9,45817.1],[810.94,817.68,805.28,816.69,45197.1],[816.7,818.33,812.8,817.46,25870.6],[817.47,819.78,802.23,803.28,51366.9],[803.29,809.68,796.0,799.86,91614.5],[799.84,801.29,788.58,797.0,87977.5],[797.01,799.99,791.68,794.8,33954.9],[794.8,799.28,792.68,799.04,29693.5],[799.03,806.28,794.45,804.15,50605.3],[804.15,806.56,798.72,802.2,46760.1],[802.2,812.92,796.58,798.96,70002.5],[798.95,811.24,797.5,808.02,60261.8],[808.02,809.67,804.52,806.79,32024.4],[806.75,809.16,805.07,807.35,21020.6],[807.35,817.44,807.23,813.2,61765.3],[813.21,815.2,805.02,807.99,37569.1],[807.98,811.29,802.76,804.85,29131.2],[804.86,806.8,800.83,802.71,27959.8],[802.7,807.58,801.69,804.49,19297.6],[804.49,813.19,804.17,808.61,32067.0],[808.61,809.18,802.15,807.95,17917.1],[807.94,808.58,803.53,808.12,12378.3],[808.11,808.24,797.56,800.5,29424.7],[800.52,804.79,793.07,804.13,34859.9],[804.12,805.68,802.09,803.86,12772.2],[803.86,807.92,799.87,800.68,34935.6],[800.59,803.2,798.64,801.6,20064.3],[801.56,805.48,797.52,800.05,32377.7],[800.05,807.78,798.5,806.28,28928.7],[806.23,811.38,804.3,806.67,33981.4],[806.67,810.91,806.67,807.1,22823.2],[807.11,813.47,805.5,809.48,26026.7],[809.48,815.98,808.6,811.39,42652.9],[811.39,818.88,807.19,815.22,64192.2],[815.22,816.39,811.63,812.8,17341.6]]},"4H":{"t0":1797148800,"dt":14400,"r":[[732.51,732.97,717.42,719.3,116266.2],[719.3,733.68,716.7,729.15,123277.1],[729.14,732.48,717.58,730.53,97288.4],[730.54,732.92,718.93,721.76,68014.9],[721.75,729.98,707.06,711.3,176507.2],[711.29,721.39,709.55,716.01,138604.8],[716.02,718.9,705.43,710.46,170726.1],[710.45,712.55,693.5,697.13,271531.3],[697.12,707.92,681.3,688.46,252494.5],[688.46,691.11,607.43,633.01,506304.9],[633.01,635.94,621.79,629.3,178680.3],[629.29,638.6,622.22,624.86,230425.4],[624.83,633.94,612.64,626.47,252608.0],[626.48,643.98,595.05,612.07,459207.9],[612.08,636.94,602.06,632.66,284357.6],[632.66,638.45,616.45,617.91,146498.8],[617.91,632.36,612.23,627.95,144404.2],[627.95,633.99,616.5,617.92,171893.8],[617.92,620.97,599.56,616.09,221270.6],[616.09,623.75,598.22,602.48,321356.4],[602.48,635.5,593.22,632.1,325757.8],[632.11,658.72,624.13,651.85,223076.3],[651.83,662.98,644.76,652.94,182607.9],[652.94,667.99,648.95,660.12,158381.5],[660.11,674.37,656.18,664.45,177781.8],[664.44,682.89,654.77,658.79,298604.6],[658.78,689.89,657.68,676.53,219903.9],[676.53,685.0,652.23,657.01,152716.2],[657.03,670.42,641.35,646.96,180535.0],[646.96,652.37,643.0,646.05,89770.8],[646.05,646.45,635.46,640.46,138090.7],[640.48,666.53,633.51,656.82,294939.0],[656.8,676.61,653.34,664.85,214531.7],[664.87,684.51,659.06,675.14,119300.5],[675.15,694.53,673.78,680.55,171856.5],[680.55,692.8,678.21,683.31,100693.1],[683.31,688.69,673.06,674.49,129870.3],[674.5,676.66,662.31,666.26,132323.4],[666.27,678.66,656.92,675.1,132365.6],[675.1,689.94,669.51,680.79,101299.9],[680.78,680.78,657.58,663.02,135458.4],[663.02,674.36,660.04,668.01,106508.3],[668.0,674.25,666.93,669.91,71133.1],[669.92,709.15,666.17,670.75,371415.4],[670.73,675.96,660.4,673.83,151826.5],[673.83,683.83,651.57,667.45,152297.3],[667.44,669.66,653.1,658.77,123996.3],[658.75,664.71,646.5,653.62,140656.3],[653.63,654.5,643.62,648.6,125896.2],[648.6,648.71,620.19,626.26,246324.5],[626.27,628.33,616.29,620.17,134281.6],[620.16,622.13,608.04,610.29,123734.8],[610.26,632.35,604.52,620.14,246547.2],[620.14,621.78,596.11,598.18,227917.4],[598.17,622.68,595.1,615.6,218798.1],[615.59,619.69,602.0,611.19,205500.4],[611.19,664.45,588.18,658.07,358800.7],[658.06,845.0,655.16,781.93,1461861.9],[781.88,784.02,712.86,719.56,728206.9],[719.56,731.67,701.43,711.06,415331.5],[711.06,722.45,704.36,714.23,209419.3],[714.23,737.06,683.04,693.3,714937.5],[693.28,723.35,691.09,718.5,286354.1],[718.49,734.98,707.27,712.53,255152.9],[712.52,713.12,700.22,704.5,181541.3],[704.52,729.99,703.69,726.38,264256.2],[726.39,766.49,724.54,752.55,472845.9],[752.55,783.74,747.01,768.22,523811.7],[768.22,798.97,747.0,748.48,478086.5],[748.48,821.25,742.43,807.95,430952.8],[807.95,826.47,800.55,818.56,271037.4],[818.55,821.0,800.11,815.27,289859.6],[815.27,827.39,811.22,823.85,284679.1],[823.86,826.99,786.48,795.84,439326.6],[795.85,807.73,792.44,802.09,164899.7],[802.09,837.06,799.19,810.9,251717.7],[810.94,819.78,796.0,799.86,214049.0],[799.84,806.28,788.58,804.15,202231.1],[804.15,812.92,796.58,806.79,209048.8],[806.75,817.44,802.76,804.85,149486.3],[804.86,813.19,800.83,807.95,97241.4],[807.94,808.58,793.07,803.86,89435.1],[803.86,807.92,797.52,806.28,116306.3],[806.23,815.98,804.3,811.39,125484.3],[811.39,818.88,807.19,812.81,81532.6]]},"1D":{"t0":1791043200,"dt":86400,"r":[[1302.36,1346.0,1283.03,1322.72,563710.6],[1322.72,1368.0,1291.0,1295.25,809987.1],[1295.28,1384.76,1276.61,1355.77,782319.9],[1355.79,1373.5,1288.42,1326.62,780043.5],[1326.62,1347.91,1111.3,1115.03,1302382.1],[1115.0,1247.8,1114.94,1218.32,1071196.8],[1218.3,1241.96,1195.64,1231.82,389126.9],[1231.81,1262.5,1214.64,1257.86,330258.0],[1257.87,1348.77,1244.4,1264.94,900073.6],[1264.94,1272.48,1122.58,1190.0,1118479.9],[1190.0,1285.54,1141.8,1143.62,968572.8],[1143.65,1186.16,1071.95,1179.93,1134454.2],[1179.93,1254.25,1172.0,1187.96,903957.2],[1187.93,1190.08,1130.13,1141.5,680902.7],[1141.5,1162.7,1075.74,1085.42,801058.1],[1085.48,1191.65,1048.02,1125.48,1084411.5],[1125.48,1233.94,1114.01,1191.15,1025554.1],[1191.14,1352.0,1184.0,1340.73,1099716.5],[1340.73,1368.86,1216.22,1234.19,1201420.6],[1234.2,1258.66,1186.0,1239.79,883070.6],[1239.8,1257.24,1118.48,1145.28,711742.4],[1145.28,1224.87,1136.2,1210.0,703487.4],[1209.9,1267.99,1176.66,1247.45,941641.9],[1247.42,1298.16,1210.45,1292.7,770744.7],[1292.68,1332.44,1268.06,1275.5,670374.1],[1275.5,1362.57,1229.31,1357.45,1031242.9],[1357.43,1397.77,1181.0,1227.66,1457699.8],[1227.44,1297.48,1207.37,1284.49,633545.8],[1284.59,1288.0,1224.8,1238.11,437180.7],[1238.12,1284.45,1210.11,1254.21,704344.3],[1254.27,1259.03,1120.51,1203.76,1328690.8],[1203.8,1352.13,1157.51,1306.06,1657176.7],[1306.07,1334.93,1212.26,1237.66,1077132.5],[1237.59,1388.0,1220.04,1350.03,1518045.1],[1350.02,1377.74,1248.6,1257.24,793040.6],[1257.19,1293.93,1235.32,1270.84,599315.3],[1270.84,1275.9,1178.66,1225.58,1137444.9],[1225.77,1226.67,1074.13,1093.45,1296427.0],[1093.45,1101.0,957.44,982.7,1889131.1],[982.69,1024.24,941.68,961.01,1565052.3],[961.07,991.99,879.6,948.26,1514424.4],[948.25,965.0,860.82,882.87,1071732.9],[882.81,929.96,800.48,894.24,1560886.9],[894.27,919.26,846.09,873.28,992876.1],[873.29,959.5,863.76,939.24,1240236.9],[939.24,973.55,914.78,927.14,882871.1],[927.2,959.78,891.03,922.18,867422.9],[922.28,928.75,761.01,774.37,1251595.2],[774.37,807.36,679.02,788.56,2193131.8],[788.55,809.85,761.06,793.28,906750.8],[793.27,902.98,776.72,859.11,1137463.6],[859.23,861.99,708.24,712.34,1495858.0],[712.34,744.86,673.75,692.02,1269545.8],[692.03,789.47,662.34,701.49,1713698.9],[701.48,766.43,676.64,740.07,2204852.6],[740.03,762.46,710.15,721.55,1229563.8],[721.55,748.61,688.39,742.78,1240999.4],[742.79,786.82,717.44,765.37,1759259.2],[765.37,867.53,758.15,846.44,1884580.4],[846.43,883.54,781.14,791.32,1598073.3],[791.31,903.29,682.56,885.48,3234294.0],[885.47,979.55,862.11,894.34,3182156.6],[894.33,985.34,741.64,773.35,3224518.6],[773.35,867.91,750.19,827.06,1851384.6],[827.05,855.71,761.29,780.8,1637117.7],[780.79,780.79,721.44,734.84,1340359.5],[734.9,799.76,730.01,778.44,1261322.3],[778.44,817.34,729.38,761.16,1516474.2],[761.13,777.76,688.69,705.04,1160722.7],[705.05,749.38,693.04,734.75,917334.8],[734.75,738.36,712.48,729.15,697679.3],[729.14,732.92,693.5,697.13,922672.7],[697.12,707.92,595.05,612.07,1879721.0],[612.08,638.45,598.22,602.48,1289781.3],[602.48,682.89,593.22,658.79,1366209.8],[658.78,689.89,633.51,656.82,1075955.6],[656.8,694.53,653.34,666.26,868575.6],[666.27,709.15,656.92,670.75,918180.7],[670.73,683.83,620.19,626.26,940997.1],[626.27,632.35,595.1,611.19,1156779.5],[611.19,845.0,588.18,693.3,3888557.9],[693.28,783.74,691.09,768.22,1983962.0],[768.22,827.39,742.43,795.84,2193941.9],[795.85,837.06,788.58,804.85,1191432.5],[804.86,818.88,793.07,812.81,510001.4]]}}};
+
+const CACHE_KEY = 'zec_term_cache_v1';
+const PROXY_KEY = 'zec_term_proxy_v1';
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TFS = ['1m', '5m', '15m', '1H', '4H', '1D'];
+const MATRIX_TFS = ['15m', '1H', '4H', '1D'];
+const TF_SEC = { '1m': 60, '5m': 300, '15m': 900, '1H': 3600, '4H': 14400, '1D': 86400 };
+const COL = {
+  bg: '#080A0E', panel: '#0E1219', card: '#131822',
+  grid: 'rgba(255,255,255,0.042)', sep: 'rgba(255,255,255,0.08)',
+  fg: '#EEF2F8', muted: '#8A96A8',
+  up: '#18C9A8', upF: 'rgba(24,201,168,0.88)', upV: 'rgba(24,201,168,0.38)', upVH: 'rgba(24,201,168,0.78)',
+  dn: '#F0526E', dnF: 'rgba(240,82,110,0.90)', dnV: 'rgba(240,82,110,0.38)', dnVH: 'rgba(240,82,110,0.78)',
+  gold: '#E3C07D', ema50: '#7A9CE0', ema200: '#C084FC', boll: '#60A5FA'
+};
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r2 = v => v == null ? null : Math.round(v * 100) / 100;
+const fmtPx = v => (v == null || !isFinite(v)) ? '--' : Number(v).toFixed(2);
+const fmtPct = v => (v == null || !isFinite(v)) ? '--' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%`;
+const fmtVol = v => {
+  if (v == null || !isFinite(v)) return '--';
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+  return Number(v).toFixed(1);
+};
+const fmtT = (ms, tf) => {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  if (tf === '1D') return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+const fmtAxisT = (ms, tf) => {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  if (tf === '1D') return `${p(d.getMonth() + 1)}/${p(d.getDate())}`;
+  if (tf === '4H') return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}h`;
+  return `${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+const fmtClock = ms => {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+
+// ============================================================================
+// 2. Web Audio Subtle Tactile SFX (Muted by Default)
+// ============================================================================
+const SFX = {
+  enabled: false,
+  ctx: null,
+  lastTickTs: 0,
+  ensure() {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  tone(freq, dur, gain = 0.035, type = 'sine') {
+    const c = this.ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gain, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g).connect(c.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  },
+  click() { this.tone(760, 0.045, 0.028, 'triangle'); },
+  ratchet() {
+    const now = performance.now();
+    if (now - this.lastTickTs < 38) return;
+    this.lastTickTs = now;
+    this.tone(1180, 0.022, 0.014, 'sine');
+  },
+  alert() {
+    this.tone(660, 0.14, 0.032, 'sine');
+    setTimeout(() => this.tone(880, 0.18, 0.028, 'sine'), 90);
+  }
+};
+
+// Global Radial Ripple Delegate
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.tap');
+  if (!el || REDUCED) return;
+  const rect = el.getBoundingClientRect();
+  const w = document.createElement('span');
+  w.className = 'ripple-wave';
+  const size = Math.max(rect.width, rect.height);
+  w.style.width = w.style.height = size + 'px';
+  w.style.left = (e.clientX - rect.left) + 'px';
+  w.style.top = (e.clientY - rect.top) + 'px';
+  el.appendChild(w);
+  setTimeout(() => w.remove(), 560);
+}, { passive: true });
+
+// ============================================================================
+// 3. Global Application State
+// ============================================================================
+const S = {
+  tf: '1H',
+  subMode: 'vol', // 'vol' | 'macd' | 'rsi'
+  subAlpha: 1,
+  activeTab: 't1',
+  inds: { ema: true, boll: true, sr: true, vma: true },
+  indAlpha: { ema: 1, boll: 1, sr: 1, vma: 1 },
+
+  // Data
+  bars: {},
+  indCache: {},
+  ticker: { ...FALLBACK.tk },
+  funding: { ...FALLBACK.fd },
+  oi: { ...FALLBACK.oi },
+  books: { asks: FALLBACK.bk.asks.map(a => [...a]), bids: FALLBACK.bk.bids.map(b => [...b]) },
+  trades: FALLBACK.tr.map(t => ({ px: t[0], sz: t[1], side: t[2] ? 'buy' : 'sell', ts: t[3] })),
+  levels: [],
+  hoveredLevel: null,
+  pinnedLevel: null,
+  levelGlow: { R2: 0, R1: 0, S1: 0, S2: 0 },
+  scanWave: null, // {key, startTs}
+
+  // Live Candle Smooth Lerp (120ms)
+  liveAnim: { o: FALLBACK.tk.last, h: FALLBACK.tk.last, l: FALLBACK.tk.last, c: FALLBACK.tk.last, v: 0, ready: false },
+  lastPrice: FALLBACK.tk.last,
+  prevAlertZone: null,
+  ripples: [], // Canvas water-ripple bursts [{xIdx, price, color, startTs}]
+
+  // Network & 5-Source Racing
+  customProxy: '',
+  activeSource: null,
+  wsConnected: false,
+  latencies: {},
+  sockets: [],
+  pingTimers: [],
+  reconnectTimer: null,
+  backoffMs: 1000,
+
+  // Canvas Physics & Viewport
+  viewEnd: 0,
+  targetViewEnd: null,
+  visCount: 78,
+  velBars: 0,
+  isDragging: false,
+  isPinching: false,
+  yMin: 0, yMax: 1, yInit: false,
+  enterStart: performance.now(),
+  enterDur: REDUCED ? 0 : 380,
+  lastFrame: performance.now(),
+
+  // Crosshair
+  crossOn: false,
+  crossTX: 0, crossTY: 0,
+  crossX: 0, crossY: 0,
+  crossAlpha: 0,
+  crossIdx: -1,
+  crossTimer: null
+};
+
+// ============================================================================
+// 4. 5-Source Unified Exchange Adapter Layer (Default Port 443 Only)
+// ============================================================================
+const SOURCES = [
+  {
+    id: 'okx',
+    name: 'OKX 主线',
+    badge: 'OKX',
+    rests: ['https://www.okx.com', 'https://openapi.okx.com'],
+    wsPub: 'wss://ws.okx.com/ws/v5/public',
+    wsBiz: 'wss://ws.okx.com/ws/v5/business',
+    supportsProxy: true
+  },
+  {
+    id: 'okx_aws',
+    name: 'OKX AWS 加速',
+    badge: 'OKX-AWS',
+    rests: ['https://aws.okx.com'],
+    wsPub: 'wss://wsaws.okx.com/ws/v5/public',
+    wsBiz: 'wss://wsaws.okx.com/ws/v5/business',
+    supportsProxy: false
+  },
+  {
+    id: 'bitget',
+    name: 'Bitget 合约',
+    badge: 'Bitget',
+    rests: ['https://api.bitget.com'],
+    wsPub: 'wss://ws.bitget.com/v2/ws/public',
+    supportsProxy: false
+  },
+  {
+    id: 'gate',
+    name: 'Gate.io 合约',
+    badge: 'Gate',
+    rests: ['https://api.gateio.ws'],
+    wsPub: 'wss://fx-ws.gateio.ws/v4/ws/usdt',
+    supportsProxy: false
+  },
+  {
+    id: 'binance',
+    name: 'Binance 公开',
+    badge: 'Binance',
+    rests: ['https://fapi.binance.com', 'https://data-api.binance.vision'],
+    wsPub: 'wss://fstream.binance.com/ws',
+    supportsProxy: false
+  }
+];
+
+function getProxyBase() {
+  const p = (S.customProxy || '').trim().replace(/\/+$/, '');
+  return /^https?:\/\//i.test(p) ? p : '';
+}
+
+function getProxyWs(path) {
+  const p = getProxyBase();
+  if (!p) return '';
+  return p.replace(/^http/i, 'ws') + path;
+}
+
+async function fetchTimeout(url, ms = 1800) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    return { data, ms: Math.round(performance.now() - t0) };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function srcRestBases(src) {
+  if (src.supportsProxy && getProxyBase()) return [getProxyBase(), ...src.rests];
+  return src.rests;
+}
+
+async function raceSourcePing(src) {
+  const bases = srcRestBases(src);
+  let lastErr;
+  for (const base of bases) {
+    try {
+      let url = '';
+      if (src.id === 'okx' || src.id === 'okx_aws') {
+        url = `${base}/api/v5/market/ticker?instId=ZEC-USDT-SWAP`;
+      } else if (src.id === 'bitget') {
+        url = `${base}/api/v2/mix/market/ticker?symbol=ZECUSDT&productType=USDT-FUTURES`;
+      } else if (src.id === 'gate') {
+        url = `${base}/api/v4/futures/usdt/tickers?contract=ZEC_USDT`;
+      } else {
+        url = base.includes('vision')
+          ? `${base}/api/v3/ticker/24hr?symbol=ZECUSDT`
+          : `${base}/fapi/v1/ticker/24hr?symbol=ZECUSDT`;
+      }
+      const { data, ms } = await fetchTimeout(url, 1800);
+      if (src.id.startsWith('okx') && data.code !== '0') throw new Error('okx err');
+      if (src.id === 'bitget' && data.code !== '00000') throw new Error('bg err');
+      return { src, base, ms };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('timeout');
+}
+
+// Standardized REST Candle Fetcher per Exchange
+async function fetchCandlesRest(src, tf, limit = 200) {
+  const bases = srcRestBases(src);
+  for (const base of bases) {
+    try {
+      if (src.id === 'okx' || src.id === 'okx_aws') {
+        const { data } = await fetchTimeout(`${base}/api/v5/market/candles?instId=ZEC-USDT-SWAP&bar=${tf}&limit=${limit}`, 4500);
+        if (data.code !== '0' || !Array.isArray(data.data)) continue;
+        return data.data.reverse().map(r => ({ ts: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[6] }));
+      }
+      if (src.id === 'bitget') {
+        const gran = tf === '1D' ? '1Dutc' : tf;
+        const { data } = await fetchTimeout(`${base}/api/v2/mix/market/candles?symbol=ZECUSDT&productType=USDT-FUTURES&granularity=${gran}&limit=${limit}`, 4500);
+        if (data.code !== '00000' || !Array.isArray(data.data)) continue;
+        return data.data.map(r => ({ ts: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
+      }
+      if (src.id === 'gate') {
+        const iv = tf.toLowerCase();
+        const { data } = await fetchTimeout(`${base}/api/v4/futures/usdt/candlesticks?contract=ZEC_USDT&interval=${iv}&limit=${limit}`, 4500);
+        if (!Array.isArray(data)) continue;
+        return data.map(r => {
+          const c = +r.c;
+          return { ts: +r.t * 1000, o: +r.o, h: +r.h, l: +r.l, c, v: r.sum && c ? +r.sum / c : +r.v * 0.01 };
+        });
+      }
+      if (src.id === 'binance') {
+        const iv = tf.toLowerCase();
+        const path = base.includes('vision')
+          ? `/api/v3/klines?symbol=ZECUSDT&interval=${iv}&limit=${limit}`
+          : `/fapi/v1/klines?symbol=ZECUSDT&interval=${iv}&limit=${limit}`;
+        const { data } = await fetchTimeout(base + path, 4500);
+        if (!Array.isArray(data)) continue;
+        return data.map(r => ({ ts: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
+async function fetchMetaRest(src) {
+  const bases = srcRestBases(src);
+  for (const base of bases) {
+    try {
+      if (src.id === 'okx' || src.id === 'okx_aws') {
+        const [tk, fd, oi, bk] = await Promise.all([
+          fetchTimeout(`${base}/api/v5/market/ticker?instId=ZEC-USDT-SWAP`, 3500).catch(() => null),
+          fetchTimeout(`${base}/api/v5/public/funding-rate?instId=ZEC-USDT-SWAP`, 3500).catch(() => null),
+          fetchTimeout(`${base}/api/v5/public/open-interest?instType=SWAP&instId=ZEC-USDT-SWAP`, 3500).catch(() => null),
+          fetchTimeout(`${base}/api/v5/market/books?instId=ZEC-USDT-SWAP&sz=5`, 3500).catch(() => null)
+        ]);
+        if (tk?.data?.data?.[0]) {
+          const t = tk.data.data[0];
+          applyTicker({ last: +t.last, open24h: +t.open24h, high24h: +t.high24h, low24h: +t.low24h, vol24h: +t.volCcy24h });
+        }
+        if (fd?.data?.data?.[0]) {
+          const f = fd.data.data[0];
+          S.funding = { rate: +f.fundingRate, nextTs: +f.fundingTime };
+        }
+        if (oi?.data?.data?.[0]) {
+          const o = oi.data.data[0];
+          S.oi = { ccy: +o.oiCcy, usd: +o.oiUsd };
+        }
+        if (bk?.data?.data?.[0]) {
+          const b = bk.data.data[0];
+          S.books = {
+            asks: b.asks.slice(0, 5).map(x => [+x[0], +x[1] * 0.01]),
+            bids: b.bids.slice(0, 5).map(x => [+x[0], +x[1] * 0.01])
+          };
+          renderOrderbook();
+        }
+        return true;
+      }
+      if (src.id === 'bitget') {
+        const [tk, dp] = await Promise.all([
+          fetchTimeout(`${base}/api/v2/mix/market/ticker?symbol=ZECUSDT&productType=USDT-FUTURES`, 3500).catch(() => null),
+          fetchTimeout(`${base}/api/v2/mix/market/merge-depth?symbol=ZECUSDT&productType=USDT-FUTURES&limit=5`, 3500).catch(() => null)
+        ]);
+        if (tk?.data?.data?.[0]) {
+          const t = tk.data.data[0], last = +t.lastPr, chg = +t.change24h || 0;
+          applyTicker({ last, open24h: last / (1 + chg), high24h: +t.high24h, low24h: +t.low24h, vol24h: +t.baseVolume });
+          if (t.fundingRate != null) S.funding.rate = +t.fundingRate;
+          if (t.holdingAmount != null) S.oi = { ccy: +t.holdingAmount, usd: +t.holdingAmount * last };
+        }
+        if (dp?.data?.data) {
+          S.books = {
+            asks: (dp.data.data.asks || []).slice(0, 5).map(x => [+x[0], +x[1]]),
+            bids: (dp.data.data.bids || []).slice(0, 5).map(x => [+x[0], +x[1]])
+          };
+          renderOrderbook();
+        }
+        return true;
+      }
+      if (src.id === 'gate') {
+        const [tk, dp] = await Promise.all([
+          fetchTimeout(`${base}/api/v4/futures/usdt/tickers?contract=ZEC_USDT`, 3500).catch(() => null),
+          fetchTimeout(`${base}/api/v4/futures/usdt/order_book?contract=ZEC_USDT&limit=5`, 3500).catch(() => null)
+        ]);
+        if (tk?.data?.[0]) {
+          const t = tk.data[0], last = +t.last, pct = (+t.change_percentage || 0) / 100;
+          applyTicker({ last, open24h: last / (1 + pct), high24h: +t.high_24h, low24h: +t.low_24h, vol24h: +t.volume_24h_base });
+          if (t.funding_rate != null) S.funding.rate = +t.funding_rate;
+          if (t.total_size != null) S.oi = { ccy: +t.total_size * 0.01, usd: +t.total_size * 0.01 * last };
+        }
+        if (dp?.data) {
+          S.books = {
+            asks: (dp.data.asks || []).slice(0, 5).map(x => [+x.p, +x.s * 0.01]),
+            bids: (dp.data.bids || []).slice(0, 5).map(x => [+x.p, +x.s * 0.01])
+          };
+          renderOrderbook();
+        }
+        return true;
+      }
+      if (src.id === 'binance') {
+        const isV = base.includes('vision');
+        const tk = await fetchTimeout(base + (isV ? '/api/v3/ticker/24hr?symbol=ZECUSDT' : '/fapi/v1/ticker/24hr?symbol=ZECUSDT'), 3500);
+        if (tk?.data) {
+          const t = tk.data;
+          applyTicker({ last: +t.lastPrice, open24h: +t.openPrice, high24h: +t.highPrice, low24h: +t.lowPrice, vol24h: +t.volume });
+        }
+        if (!isV) {
+          const [pm, oi, dp] = await Promise.all([
+            fetchTimeout(`${base}/fapi/v1/premiumIndex?symbol=ZECUSDT`, 3000).catch(() => null),
+            fetchTimeout(`${base}/fapi/v1/openInterest?symbol=ZECUSDT`, 3000).catch(() => null),
+            fetchTimeout(`${base}/fapi/v1/depth?symbol=ZECUSDT&limit=5`, 3000).catch(() => null)
+          ]);
+          if (pm?.data) S.funding = { rate: +pm.data.lastFundingRate, nextTs: +pm.data.nextFundingTime };
+          if (oi?.data) S.oi = { ccy: +oi.data.openInterest, usd: +oi.data.openInterest * S.ticker.last };
+          if (dp?.data) {
+            S.books = {
+              asks: dp.data.asks.slice(0, 5).map(x => [+x[0], +x[1]]),
+              bids: dp.data.bids.slice(0, 5).map(x => [+x[0], +x[1]])
+            };
+            renderOrderbook();
+          }
+        }
+        return true;
+      }
+    } catch (_) {}
+  }
+  return false;
+}
+
+// ============================================================================
+// 5. WebSocket Dual-Channel Real-Time Stream Manager (Default Port 443)
+// ============================================================================
+function closeAllSockets() {
+  clearTimeout(S.reconnectTimer);
+  S.pingTimers.forEach(t => clearInterval(t));
+  S.pingTimers = [];
+  S.sockets.forEach(ws => { try { ws.onclose = null; ws.close(); } catch (_) {} });
+  S.sockets = [];
+  S.wsConnected = false;
+}
+
+function scheduleReconnect() {
+  clearTimeout(S.reconnectTimer);
+  const wait = S.backoffMs;
+  S.backoffMs = Math.min(15000, S.backoffMs * 1.8);
+  S.reconnectTimer = setTimeout(() => {
+    if (S.activeSource) connectWebSockets(S.activeSource);
+    else runSourceRace(false);
+  }, wait);
+}
+
+function connectWebSockets(src) {
+  closeAllSockets();
+  if (typeof WebSocket === 'undefined') return;
+
+  const markWsAlive = () => {
+    S.wsConnected = true;
+    S.backoffMs = 1000;
+    updateNetPill();
+  };
+
+  const onDrop = () => {
+    S.wsConnected = false;
+    updateNetPill();
+    scheduleReconnect();
+  };
+
+  if (src.id === 'okx' || src.id === 'okx_aws') {
+    const pubUrl = (src.supportsProxy && getProxyWs('/ws/v5/public')) || src.wsPub;
+    const bizUrl = (src.supportsProxy && getProxyWs('/ws/v5/business')) || src.wsBiz;
+
+    // 1) OKX Public WS: tickers, books5, funding-rate, open-interest, trades
+    const wsPub = new WebSocket(pubUrl);
+    S.sockets.push(wsPub);
+    wsPub.onopen = () => {
+      markWsAlive();
+      wsPub.send(JSON.stringify({
+        op: 'subscribe',
+        args: [
+          { channel: 'tickers', instId: 'ZEC-USDT-SWAP' },
+          { channel: 'books5', instId: 'ZEC-USDT-SWAP' },
+          { channel: 'funding-rate', instId: 'ZEC-USDT-SWAP' },
+          { channel: 'open-interest', instId: 'ZEC-USDT-SWAP' },
+          { channel: 'trades', instId: 'ZEC-USDT-SWAP' }
+        ]
+      }));
+      S.pingTimers.push(setInterval(() => { if (wsPub.readyState === 1) wsPub.send('ping'); }, 20000));
+    };
+    wsPub.onmessage = e => {
+      if (e.data === 'pong') return;
+      try {
+        const msg = JSON.parse(e.data);
+        if (!msg.data || !msg.arg) return;
+        const ch = msg.arg.channel;
+        if (ch === 'tickers') {
+          const t = msg.data[0];
+          applyTicker({ last: +t.last, open24h: +t.open24h, high24h: +t.high24h, low24h: +t.low24h, vol24h: +t.volCcy24h });
+        } else if (ch === 'books5') {
+          const b = msg.data[0];
+          S.books = {
+            asks: b.asks.slice(0, 5).map(x => [+x[0], +x[1] * 0.01]),
+            bids: b.bids.slice(0, 5).map(x => [+x[0], +x[1] * 0.01])
+          };
+          renderOrderbook();
+        } else if (ch === 'funding-rate') {
+          const f = msg.data[0];
+          S.funding = { rate: +f.fundingRate, nextTs: +f.fundingTime };
+          renderFundingOI();
+        } else if (ch === 'open-interest') {
+          const o = msg.data[0];
+          S.oi = { ccy: +o.oiCcy, usd: +o.oiCcy * S.ticker.last };
+          renderFundingOI();
+        } else if (ch === 'trades') {
+          msg.data.forEach(tr => pushTrade({ px: +tr.px, sz: +tr.sz * 0.01, side: tr.side, ts: +tr.ts }));
+        }
+      } catch (_) {}
+    };
+    wsPub.onerror = () => {};
+    wsPub.onclose = onDrop;
+
+    // 2) OKX Business WS: candle1m / 5m / 15m / 1H / 4H / 1D
+    const wsBiz = new WebSocket(bizUrl);
+    S.sockets.push(wsBiz);
+    wsBiz.onopen = () => {
+      wsBiz.send(JSON.stringify({
+        op: 'subscribe',
+        args: TFS.map(tf => ({ channel: 'candle' + tf, instId: 'ZEC-USDT-SWAP' }))
+      }));
+      S.pingTimers.push(setInterval(() => { if (wsBiz.readyState === 1) wsBiz.send('ping'); }, 20000));
+    };
+    wsBiz.onmessage = e => {
+      if (e.data === 'pong') return;
+      try {
+        const msg = JSON.parse(e.data);
+        if (!msg.data || !msg.arg || !msg.arg.channel.startsWith('candle')) return;
+        const tf = msg.arg.channel.replace('candle', '');
+        const r = msg.data[0];
+        upsertLiveCandle(tf, { ts: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[6] });
+      } catch (_) {}
+    };
+    wsBiz.onerror = () => {};
+    wsBiz.onclose = () => {};
+    return;
+  }
+
+  if (src.id === 'bitget') {
+    const ws = new WebSocket(src.wsPub);
+    S.sockets.push(ws);
+    ws.onopen = () => {
+      markWsAlive();
+      const args = [
+        { instType: 'USDT-FUTURES', channel: 'ticker', instId: 'ZECUSDT' },
+        { instType: 'USDT-FUTURES', channel: 'books5', instId: 'ZECUSDT' },
+        { instType: 'USDT-FUTURES', channel: 'trade', instId: 'ZECUSDT' },
+        ...TFS.map(tf => ({ instType: 'USDT-FUTURES', channel: 'candle' + (tf === '1D' ? '1Dutc' : tf), instId: 'ZECUSDT' }))
+      ];
+      ws.send(JSON.stringify({ op: 'subscribe', args }));
+      S.pingTimers.push(setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 20000));
+    };
+    ws.onmessage = e => {
+      if (e.data === 'pong') return;
+      try {
+        const m = JSON.parse(e.data);
+        if (!m.data || !m.arg) return;
+        const ch = m.arg.channel;
+        if (ch === 'ticker') {
+          const t = m.data[0], last = +t.lastPr, chg = +t.change24h || 0;
+          applyTicker({ last, open24h: last / (1 + chg), high24h: +t.high24h, low24h: +t.low24h, vol24h: +t.baseVolume });
+          if (t.fundingRate != null) { S.funding.rate = +t.fundingRate; renderFundingOI(); }
+          if (t.holdingAmount != null) { S.oi = { ccy: +t.holdingAmount, usd: +t.holdingAmount * last }; renderFundingOI(); }
+        } else if (ch === 'books5') {
+          const b = m.data[0];
+          S.books = { asks: b.asks.slice(0, 5).map(x => [+x[0], +x[1]]), bids: b.bids.slice(0, 5).map(x => [+x[0], +x[1]]) };
+          renderOrderbook();
+        } else if (ch === 'trade') {
+          m.data.slice(0, 4).forEach(tr => pushTrade({ px: +tr.price, sz: +tr.size, side: tr.side, ts: +tr.ts }));
+        } else if (ch.startsWith('candle')) {
+          const rawTf = ch.replace('candle', '');
+          const tf = rawTf === '1Dutc' ? '1D' : rawTf;
+          const r = m.data[0];
+          upsertLiveCandle(tf, { ts: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] });
+        }
+      } catch (_) {}
+    };
+    ws.onerror = () => {};
+    ws.onclose = onDrop;
+    return;
+  }
+
+  if (src.id === 'gate') {
+    const ws = new WebSocket(src.wsPub);
+    S.sockets.push(ws);
+    const sub = (channel, payload) => ws.send(JSON.stringify({ time: Math.floor(Date.now() / 1000), channel, event: 'subscribe', payload }));
+    ws.onopen = () => {
+      markWsAlive();
+      sub('futures.tickers', ['ZEC_USDT']);
+      sub('futures.order_book', ['ZEC_USDT', '5', '0']);
+      sub('futures.trades', ['ZEC_USDT']);
+      TFS.forEach(tf => sub('futures.candlesticks', [tf.toLowerCase(), 'ZEC_USDT']));
+      S.pingTimers.push(setInterval(() => {
+        if (ws.readyState === 1) ws.send(JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: 'futures.ping' }));
+      }, 20000));
+    };
+    ws.onmessage = e => {
+      try {
+        const m = JSON.parse(e.data);
+        if (m.event !== 'update' || !m.result) return;
+        if (m.channel === 'futures.tickers') {
+          const t = Array.isArray(m.result) ? m.result[0] : m.result;
+          const last = +t.last, pct = (+t.change_percentage || 0) / 100;
+          applyTicker({ last, open24h: last / (1 + pct), high24h: +t.high_24h, low24h: +t.low_24h, vol24h: +t.volume_24h_base });
+          if (t.funding_rate != null) { S.funding.rate = +t.funding_rate; renderFundingOI(); }
+        } else if (m.channel === 'futures.order_book') {
+          const b = m.result;
+          if (b.asks && b.bids) {
+            S.books = { asks: b.asks.slice(0, 5).map(x => [+x.p, +x.s * 0.01]), bids: b.bids.slice(0, 5).map(x => [+x.p, +x.s * 0.01]) };
+            renderOrderbook();
+          }
+        } else if (m.channel === 'futures.trades') {
+          (Array.isArray(m.result) ? m.result : [m.result]).slice(0, 4).forEach(tr => {
+            const sz = Math.abs(+tr.size) * 0.01;
+            pushTrade({ px: +tr.price, sz, side: +tr.size >= 0 ? 'buy' : 'sell', ts: (+tr.create_time_ms || Date.now()) });
+          });
+        } else if (m.channel === 'futures.candlesticks') {
+          const arr = Array.isArray(m.result) ? m.result : [m.result];
+          arr.forEach(r => {
+            const iv = (r.n || '').split('_')[0];
+            const tfMap = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1D' };
+            const tf = tfMap[iv];
+            if (tf) upsertLiveCandle(tf, { ts: +r.t * 1000, o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v * 0.01 });
+          });
+        }
+      } catch (_) {}
+    };
+    ws.onerror = () => {};
+    ws.onclose = onDrop;
+    return;
+  }
+
+  if (src.id === 'binance') {
+    const ws = new WebSocket(src.wsPub);
+    S.sockets.push(ws);
+    ws.onopen = () => {
+      markWsAlive();
+      const params = [
+        'zecusdt@ticker', 'zecusdt@depth5@100ms', 'zecusdt@aggTrade', 'zecusdt@markPrice@1s',
+        ...TFS.map(tf => 'zecusdt@kline_' + tf.toLowerCase())
+      ];
+      ws.send(JSON.stringify({ method: 'SUBSCRIBE', params, id: 1 }));
+    };
+    ws.onmessage = e => {
+      try {
+        const m = JSON.parse(e.data);
+        if (!m.e && !m.b) return;
+        if (m.e === '24hrTicker') {
+          applyTicker({ last: +m.c, open24h: +m.o, high24h: +m.h, low24h: +m.l, vol24h: +m.v });
+        } else if (m.e === 'depthUpdate' || (m.a && m.b)) {
+          S.books = { asks: m.a.slice(0, 5).map(x => [+x[0], +x[1]]), bids: m.b.slice(0, 5).map(x => [+x[0], +x[1]]) };
+          renderOrderbook();
+        } else if (m.e === 'aggTrade') {
+          pushTrade({ px: +m.p, sz: +m.q, side: m.m ? 'sell' : 'buy', ts: +m.T });
+        } else if (m.e === 'markPriceUpdate') {
+          S.funding = { rate: +m.r, nextTs: +m.T };
+          renderFundingOI();
+        } else if (m.e === 'kline' && m.k) {
+          const k = m.k;
+          const tfMap = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1D' };
+          const tf = tfMap[k.i];
+          if (tf) upsertLiveCandle(tf, { ts: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v });
+        }
+      } catch (_) {}
+    };
+    ws.onerror = () => {};
+    ws.onclose = onDrop;
+  }
+}
+
+// ============================================================================
+// 6. Real-Time Data Upsert, Cache & Event Ripples
+// ============================================================================
+let recalcDebounce = null;
+function upsertLiveCandle(tf, bar) {
+  const arr = S.bars[tf];
+  if (!arr || !arr.length) return;
+  const last = arr[arr.length - 1];
+  if (bar.ts === last.ts) {
+    // Check abnormal volume spike trigger on active TF
+    const ind = S.indCache[tf];
+    const vMa = ind?.volMa20?.[arr.length - 1];
+    if (tf === S.tf && vMa && last.v <= 2 * vMa && bar.v > 2 * vMa) {
+      spawnCanvasRipple(arr.length - 1, bar.c, COL.gold);
+    }
+    last.o = bar.o; last.h = Math.max(last.h, bar.h); last.l = Math.min(last.l, bar.l);
+    last.c = bar.c; last.v = bar.v;
+  } else if (bar.ts > last.ts) {
+    arr.push(bar);
+    if (arr.length > 320) arr.shift();
+    if (tf === S.tf && S.viewEnd >= arr.length - 3) S.viewEnd = arr.length - 0.35;
+  }
+  if (tf === S.tf) {
+    applyTicker({ ...S.ticker, last: bar.c });
+    clearTimeout(recalcDebounce);
+    recalcDebounce = setTimeout(() => {
+      computeTfIndicators(tf);
+      renderLevelsAndScenarios();
+      saveCache();
+    }, 280);
+  }
+}
+
+function spawnCanvasRipple(idx, price, color) {
+  if (REDUCED) return;
+  S.ripples.push({ idx, price, color, start: performance.now() });
+  if (S.ripples.length > 8) S.ripples.shift();
+}
+
+function applyTicker(tk) {
+  const prev = S.lastPrice;
+  const next = tk.last;
+  S.ticker = { ...S.ticker, ...tk };
+  if (!isFinite(next)) return;
+
+  // Also reflect latest tick into active TF's last candle immediately
+  const arr = S.bars[S.tf];
+  if (arr && arr.length) {
+    const lb = arr[arr.length - 1];
+    lb.c = next;
+    if (next > lb.h) lb.h = next;
+    if (next < lb.l) lb.l = next;
+  }
+
+  // Detect R1 / S1 touch or breach -> Water Ripple + optional gentle chime
+  if (S.levels.length >= 4 && prev != null && prev !== next) {
+    const r1 = S.levels[1], s1 = S.levels[2];
+    const hitR1 = prev < r1.price && next >= r1.price;
+    const hitS1 = prev > s1.price && next <= s1.price;
+    if (hitR1 || hitS1) {
+      const a = S.bars[S.tf] || [];
+      spawnCanvasRipple(a.length - 1, hitR1 ? r1.price : s1.price, hitR1 ? COL.up : COL.gold);
+      SFX.alert();
+    }
+  }
+
+  updateOdometer(next, prev);
+  const chg = S.ticker.open24h ? ((next - S.ticker.open24h) / S.ticker.open24h) * 100 : 0;
+  const chEl = $('live-chg');
+  chEl.textContent = fmtPct(chg);
+  chEl.className = 'chg-pill ' + (chg >= 0 ? 'c-up' : 'c-dn');
+
+  const lo = S.ticker.low24h || next, hi = S.ticker.high24h || next;
+  $('hl-txt').textContent = `${lo.toFixed(0)}–${hi.toFixed(0)}`;
+  const pct = hi > lo ? clamp(((next - lo) / (hi - lo)) * 100, 3, 97) : 50;
+  $('hl-fill').style.width = pct.toFixed(1) + '%';
+  $('ob-last').textContent = fmtPx(next);
+  $('ob-last').style.color = next >= (prev ?? next) ? 'var(--up)' : 'var(--dn)';
+  S.lastPrice = next;
+}
+
+// Mechanical Odometer Price Renderer
+let odoDigits = [];
+let odoFlashTimer = null;
+function updateOdometer(price, prev) {
+  const str = fmtPx(price);
+  const container = $('odo-price');
+  if (odoDigits.length !== str.length) {
+    container.innerHTML = '';
+    odoDigits = [];
+    for (const ch of str) {
+      if (ch >= '0' && ch <= '9') {
+        const col = document.createElement('span');
+        col.className = 'odo-col';
+        const reel = document.createElement('span');
+        reel.className = 'odo-reel';
+        for (let d = 0; d <= 9; d++) {
+          const sp = document.createElement('span');
+          sp.textContent = d;
+          reel.appendChild(sp);
+        }
+        col.appendChild(reel);
+        container.appendChild(col);
+        odoDigits.push({ isDigit: true, reel });
+      } else {
+        const sep = document.createElement('span');
+        sep.className = 'odo-sep';
+        sep.textContent = ch;
+        container.appendChild(sep);
+        odoDigits.push({ isDigit: false, el: sep });
+      }
+    }
+  }
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i], item = odoDigits[i];
+    if (item.isDigit) {
+      item.reel.style.transform = `translateY(-${Number(ch) * 1.18}em)`;
+    } else {
+      item.el.textContent = ch;
+    }
+  }
+  if (prev != null && price !== prev) {
+    container.classList.remove('flash-up', 'flash-dn');
+    void container.offsetWidth;
+    container.classList.add(price > prev ? 'flash-up' : 'flash-dn');
+    clearTimeout(odoFlashTimer);
+    odoFlashTimer = setTimeout(() => container.classList.remove('flash-up', 'flash-dn'), 200);
+  }
+}
+
+let lastTradeRender = 0;
+function pushTrade(tr) {
+  S.trades.unshift(tr);
+  if (S.trades.length > 14) S.trades.pop();
+  const now = performance.now();
+  if (now - lastTradeRender > 120) {
+    lastTradeRender = now;
+    renderTrades(true);
+  }
+}
+
+function saveCache() {
+  try {
+    const compact = { ts: Date.now(), tk: S.ticker, fd: S.funding, oi: S.oi, b: {} };
+    for (const tf of TFS) {
+      const a = S.bars[tf];
+      if (a && a.length) compact.b[tf] = a.slice(-110).map(x => [x.ts, x.o, x.h, x.l, x.c, r2(x.v)]);
+    }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(compact));
+  } catch (_) {}
+}
+
+function loadInitialData() {
+  // 1) Load embedded fallback first
+  for (const tf of TFS) {
+    const p = FALLBACK.b[tf];
+    if (p) S.bars[tf] = p.r.map((r, i) => ({ ts: (p.t0 + i * p.dt) * 1000, o: r[0], h: r[1], l: r[2], c: r[3], v: r[4] }));
+  }
+  // 2) Overlay localStorage cache if newer (0ms instant boot!)
+  try {
+    S.customProxy = localStorage.getItem(PROXY_KEY) || '';
+    $('proxy-input').value = S.customProxy;
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      const c = JSON.parse(raw);
+      if (c && c.ts > FALLBACK.ts && c.b) {
+        for (const tf of TFS) {
+          if (Array.isArray(c.b[tf]) && c.b[tf].length >= 30) {
+            S.bars[tf] = c.b[tf].map(r => ({ ts: r[0], o: r[1], h: r[2], l: r[3], c: r[4], v: r[5] }));
+          }
+        }
+        if (c.tk) S.ticker = { ...S.ticker, ...c.tk };
+        if (c.fd) S.funding = { ...S.funding, ...c.fd };
+        if (c.oi) S.oi = { ...S.oi, ...c.oi };
+      }
+    }
+  } catch (_) {}
+}
+
+// ============================================================================
+// 7. 5-Source Parallel Racing & Source Switching
+// ============================================================================
+async function runSourceRace(showProg = true) {
+  if (showProg) {
+    $('top-progress').classList.add('on');
+    $('force-btn').classList.add('spinning');
+  }
+  S.latencies = {};
+  renderNetModal();
+
+  let winner = null;
+  const tasks = SOURCES.map(src =>
+    raceSourcePing(src).then(res => {
+      S.latencies[src.id] = res.ms;
+      if (!winner) {
+        winner = res;
+        activateSource(res.src);
+      }
+      renderNetModal();
+      return res;
+    }).catch(() => {
+      S.latencies[src.id] = -1;
+      renderNetModal();
+      return null;
+    })
+  );
+
+  await Promise.allSettled(tasks);
+  if (!winner) {
+    S.activeSource = null;
+    S.wsConnected = false;
+    updateNetPill();
+    scheduleReconnect();
+  }
+  $('force-btn').classList.remove('spinning');
+  setTimeout(() => $('top-progress').classList.remove('on'), 220);
+}
+
+async function activateSource(src) {
+  S.activeSource = src;
+  updateNetPill();
+  renderNetModal();
+  connectWebSockets(src);
+
+  // Pull active TF + matrix TFs in parallel via REST
+  const activeBars = await fetchCandlesRest(src, S.tf, 220);
+  if (activeBars && activeBars.length > 25) {
+    const prevLen = (S.bars[S.tf] || []).length;
+    const atEdge = S.viewEnd >= prevLen - 2;
+    S.bars[S.tf] = activeBars;
+    if (atEdge) S.viewEnd = activeBars.length - 0.35;
+    computeTfIndicators(S.tf);
+    renderLevelsAndScenarios();
+  }
+  await fetchMetaRest(src);
+
+  // Background fill remaining matrix TFs (15m, 1H, 4H, 1D)
+  const others = MATRIX_TFS.filter(t => t !== S.tf);
+  Promise.all(others.map(async tf => {
+    const b = await fetchCandlesRest(src, tf, 180);
+    if (b && b.length > 25) {
+      S.bars[tf] = b;
+      computeTfIndicators(tf);
+    }
+  })).then(() => {
+    renderMatrix();
+    saveCache();
+  });
+}
+
+function updateNetPill() {
+  const btn = $('net-btn'), lbl = $('net-label');
+  if (S.activeSource) {
+    const ms = S.latencies[S.activeSource.id];
+    const msTxt = ms > 0 ? ` · ${ms}ms` : '';
+    btn.className = 'net-btn tap ' + (S.wsConnected ? 'live' : 'warn');
+    lbl.textContent = `${S.activeSource.badge}${S.wsConnected ? ' WS' : ''}${msTxt}`;
+  } else {
+    btn.className = 'net-btn tap warn';
+    lbl.textContent = '离线快照';
+  }
+}
+
+function renderNetModal() {
+  $('src-list').innerHTML = SOURCES.map(s => {
+    const ms = S.latencies[s.id];
+    const act = S.activeSource?.id === s.id ? ' active' : '';
+    const dotCol = ms > 0 ? (ms < 350 ? 'var(--up)' : 'var(--gold)') : (ms === -1 ? 'var(--dn)' : 'var(--muted)');
+    const msStr = ms > 0 ? `${ms} ms` : (ms === -1 ? '超时/不可达' : '待测');
+    return `<div class="src-row tap${act}" data-src="${s.id}">
+      <span class="src-name"><i style="width:7px;height:7px;border-radius:50%;background:${dotCol};display:inline-block"></i>${s.name}</span>
+      <span class="src-ms" style="color:${dotCol}">${msStr}</span>
+    </div>`;
+  }).join('');
+
+  $('src-list').querySelectorAll('.src-row').forEach(el => {
+    el.addEventListener('click', () => {
+      const src = SOURCES.find(x => x.id === el.dataset.src);
+      if (!src) return;
+      SFX.click();
+      $('net-modal').classList.remove('open');
+      $('top-progress').classList.add('on');
+      activateSource(src).finally(() => setTimeout(() => $('top-progress').classList.remove('on'), 220));
+    });
+  });
+}
+
+// ============================================================================
+// 8. Technical Indicators, Key Levels, Matrix & Dynamic Scenarios Engine
+// ============================================================================
+function calcEMA(a, p) {
+  const o = new Array(a.length).fill(null);
+  if (a.length < p) return o;
+  let sum = 0; for (let i = 0; i < p; i++) sum += a[i];
+  let prev = sum / p, k = 2 / (p + 1);
+  o[p - 1] = prev;
+  for (let i = p; i < a.length; i++) { prev = a[i] * k + prev * (1 - k); o[i] = prev; }
+  return o;
+}
+function calcSMA(a, p) {
+  const o = new Array(a.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += a[i]; if (i >= p) sum -= a[i - p];
+    if (i >= p - 1) o[i] = sum / p;
+  }
+  return o;
+}
+function calcBOLL(a, p = 20, mult = 2) {
+  const n = a.length, mid = new Array(n).fill(null), up = new Array(n).fill(null), lo = new Array(n).fill(null);
+  for (let i = p - 1; i < n; i++) {
+    let sum = 0; for (let j = i - p + 1; j <= i; j++) sum += a[j];
+    const m = sum / p;
+    let v = 0; for (let j = i - p + 1; j <= i; j++) v += (a[j] - m) ** 2;
+    const sd = Math.sqrt(v / p);
+    mid[i] = m; up[i] = m + mult * sd; lo[i] = m - mult * sd;
+  }
+  return { mid, up, lo };
+}
+function calcMACD(a) {
+  const ef = calcEMA(a, 12), es = calcEMA(a, 26), n = a.length;
+  const dif = new Array(n).fill(null), dea = new Array(n).fill(null), hist = new Array(n).fill(null);
+  const vi = [], vv = [];
+  for (let i = 0; i < n; i++) if (ef[i] != null && es[i] != null) { dif[i] = ef[i] - es[i]; vi.push(i); vv.push(dif[i]); }
+  if (vv.length >= 9) {
+    const dc = calcEMA(vv, 9);
+    for (let j = 0; j < vi.length; j++) {
+      const idx = vi[j]; dea[idx] = dc[j];
+      if (dc[j] != null) hist[idx] = dif[idx] - dc[j];
+    }
+  }
+  return { dif, dea, hist };
+}
+function calcRSISeries(a, p = 14) {
+  const n = a.length, out = new Array(n).fill(null);
+  if (n <= p) return out;
+  let g = 0, l = 0;
+  for (let i = 1; i <= p; i++) { const d = a[i] - a[i - 1]; if (d > 0) g += d; else l -= d; }
+  let ag = g / p, al = l / p;
+  const toR = (x, y) => y === 0 ? (x > 0 ? 100 : 50) : 100 - 100 / (1 + x / y);
+  out[p] = toR(ag, al);
+  for (let i = p + 1; i < n; i++) {
+    const d = a[i] - a[i - 1];
+    ag = (ag * (p - 1) + Math.max(d, 0)) / p;
+    al = (al * (p - 1) + Math.max(-d, 0)) / p;
+    out[i] = toR(ag, al);
+  }
+  return out;
+}
+function calcATR(bars, p = 14) {
+  if (bars.length <= p) return bars.length ? Math.max(1, bars[bars.length - 1].h - bars[bars.length - 1].l) : 10;
+  const tr = [];
+  for (let i = 1; i < bars.length; i++) {
+    const b = bars[i], pc = bars[i - 1].c;
+    tr.push(Math.max(b.h - b.l, Math.abs(b.h - pc), Math.abs(b.l - pc)));
+  }
+  let a = tr.slice(0, p).reduce((s, x) => s + x, 0) / p;
+  for (let i = p; i < tr.length; i++) a = (a * (p - 1) + tr[i]) / p;
+  return a;
+}
+
+function detectKeyLevels(bars, curPx, atr) {
+  const look = bars.slice(Math.max(0, bars.length - 180)), m = look.length, piv = [];
+  for (let i = 3; i < m - 3; i++) {
+    let H = true, L = true;
+    for (let j = i - 3; j <= i + 3; j++) if (j !== i) {
+      if (look[i].h < look[j].h) H = false;
+      if (look[i].l > look[j].l) L = false;
+    }
+    const w = 0.65 + 0.7 * (i / Math.max(1, m - 1));
+    if (H) piv.push({ p: look[i].h, w });
+    if (L) piv.push({ p: look[i].l, w });
+  }
+  let hiB = look[0], loB = look[0];
+  look.forEach(b => { if (b.h > hiB.h) hiB = b; if (b.l < loB.l) loB = b; });
+  piv.push({ p: hiB.h, w: 1.8 }, { p: loB.l, w: 1.8 });
+
+  const tol = clamp((atr / curPx) * 0.45, 0.005, 0.015);
+  piv.sort((a, b) => a.p - b.p);
+  const cls = [];
+  for (const pt of piv) {
+    if (!cls.length) { cls.push([pt]); continue; }
+    const last = cls[cls.length - 1], avg = last.reduce((s, x) => s + x.p, 0) / last.length;
+    if (Math.abs(pt.p - avg) / avg <= tol) last.push(pt); else cls.push([pt]);
+  }
+  const scored = cls.map(cl => {
+    const ws = cl.reduce((s, x) => s + x.w, 0);
+    return { price: r2(cl.reduce((s, x) => s + x.p * x.w, 0) / ws), touches: cl.length, score: ws };
+  });
+
+  const minGap = Math.max(curPx * 0.007, atr * 0.65), minCur = Math.max(curPx * 0.0025, atr * 0.25);
+  const pick2 = above => {
+    const valid = scored.filter(c => above ? c.price > curPx + minCur : c.price < curPx - minCur)
+      .sort((a, b) => above ? a.price - b.price : b.price - a.price);
+    const out = [];
+    for (const c of valid) {
+      if (!out.length) out.push(c);
+      else if (Math.abs(c.price - out[0].price) >= minGap) { out.push(c); break; }
+      else if (c.score > out[0].score * 1.25) out[0] = c;
+    }
+    while (out.length < 2) {
+      const base = out.length ? out[0].price : curPx;
+      const step = Math.max(atr * 1.35, curPx * 0.015);
+      out.push({ price: r2(above ? base + step : base - step), touches: 1, score: 1 });
+    }
+    return out;
+  };
+  const res = pick2(true), sup = pick2(false);
+  const maxS = Math.max(...res.map(x => x.score), ...sup.map(x => x.score), 2.5);
+  const mk = (key, type, o) => ({
+    key, type, price: o.price, distPct: ((o.price - curPx) / curPx) * 100,
+    touches: o.touches, stars: o.score / maxS > 0.72 ? '★★★' : (o.score / maxS > 0.42 ? '★★' : '★')
+  });
+  return [mk('R2', 'res', res[1]), mk('R1', 'res', res[0]), mk('S1', 'sup', sup[0]), mk('S2', 'sup', sup[1])];
+}
+
+function computeTfIndicators(tf) {
+  const bars = S.bars[tf];
+  if (!bars || !bars.length) return;
+  const cl = bars.map(b => b.c), vl = bars.map(b => b.v), n = bars.length;
+  const ema20 = calcEMA(cl, 20), ema50 = calcEMA(cl, 50), ema200 = calcEMA(cl, 200);
+  const boll = calcBOLL(cl, 20, 2), macd = calcMACD(cl), rsi = calcRSISeries(cl, 14);
+  const volMa20 = calcSMA(vl, 20), atr = calcATR(bars, 14);
+  const last = bars[n - 1], e20 = ema20[n - 1], e50 = ema50[n - 1], e200 = ema200[n - 1];
+  const bu = boll.up[n - 1], bm = boll.mid[n - 1], bl = boll.lo[n - 1];
+  const bw = bm ? ((bu - bl) / bm) * 100 : null;
+  const pb = (bu != null && bl != null && bu !== bl) ? (last.c - bl) / (bu - bl) : 0.5;
+  let align = '均线交织', cls = 'st-flat';
+  if (e20 && e50 && e200) {
+    if (e20 > e50 && e50 > e200) { align = '多头排列'; cls = 'c-up'; }
+    else if (e20 < e50 && e50 < e200) { align = '空头排列'; cls = 'c-dn'; }
+    else if (last.c > e200 && e20 > e50) { align = '偏多修复'; cls = 'c-up'; }
+    else if (last.c < e200 && e20 < e50) { align = '偏空承压'; cls = 'c-dn'; }
+  } else if (e20 && e50) {
+    align = e20 > e50 ? '短多占优' : '短空占优';
+    cls = e20 > e50 ? 'c-up' : 'c-dn';
+  }
+  S.indCache[tf] = {
+    ema20, ema50, ema200, boll, macd, rsi, volMa20, atr,
+    summary: {
+      close: last.c, e20, e50, e200, align, cls,
+      rsi: rsi[n - 1], macdH: macd.hist[n - 1], macdHp: macd.hist[n - 2],
+      bw, pb, atrPct: (atr / last.c) * 100
+    }
+  };
+  if (tf === S.tf) {
+    S.levels = detectKeyLevels(bars, last.c, atr);
+  }
+}
+
+// ============================================================================
+// 9. Dashboard Tab Rendering & Bidirectional Chart Linkage
+// ============================================================================
+function focusLevelOnChart(price, levelKey = null) {
+  SFX.click();
+  if (levelKey) {
+    S.pinnedLevel = S.pinnedLevel === levelKey ? null : levelKey;
+    S.scanWave = { key: levelKey, start: performance.now() };
+    syncLvlCards();
+  }
+  // Smoothly center viewport to latest bars and softly nudge Y range to showcase level
+  const arr = S.bars[S.tf] || [];
+  if (arr.length) {
+    S.targetViewEnd = arr.length - 0.35;
+    if (price < S.yMin + (S.yMax - S.yMin) * 0.08) S.yMin = price * 0.992;
+    if (price > S.yMax - (S.yMax - S.yMin) * 0.08) S.yMax = price * 1.008;
+    spawnCanvasRipple(arr.length - 1, price, COL.gold);
+  }
+}
+
+function renderLevelsAndScenarios() {
+  if (!S.levels.length) return;
+  const [r2, r1, s1, s2] = S.levels;
+  const activeKey = S.hoveredLevel || S.pinnedLevel;
+
+  $('dh-s1').textContent = `S1 ${fmtPx(s1.price)}`;
+  $('dh-r1').textContent = `R1 ${fmtPx(r1.price)}`;
+
+  $('lvl-grid').innerHTML = S.levels.map(lv => {
+    const col = lv.type === 'res' ? 'var(--dn)' : 'var(--up)';
+    const act = activeKey === lv.key ? ' active' : '';
+    return `<div class="lvl-card tap${act}" data-lk="${lv.key}" data-px="${lv.price}">
+      <div class="lv-top"><span style="color:${col}">${lv.key}</span><span style="color:${col}">${fmtPct(lv.distPct)}</span></div>
+      <div class="lv-px">${fmtPx(lv.price)}</div>
+      <div class="lv-foot"><span>${lv.touches}次触及</span><span style="color:var(--gold)">${lv.stars}</span></div>
+    </div>`;
+  }).join('');
+
+  $('lvl-grid').querySelectorAll('.lvl-card').forEach(c => {
+    const k = c.dataset.lk, px = +c.dataset.px;
+    c.addEventListener('pointerenter', () => { S.hoveredLevel = k; syncLvlCards(); });
+    c.addEventListener('pointerleave', () => { if (S.hoveredLevel === k) S.hoveredLevel = null; syncLvlCards(); });
+    c.addEventListener('click', () => {
+      focusLevelOnChart(px, k);
+      // Also auto-fill stop loss if on risk workflow
+      if (!$('rk-entry').value) $('rk-entry').value = fmtPx(S.ticker.last);
+    });
+  });
+
+  renderScenarios();
+  renderMatrix();
+}
+
+function syncLvlCards() {
+  const ak = S.hoveredLevel || S.pinnedLevel;
+  $('lvl-grid').querySelectorAll('.lvl-card').forEach(el => el.classList.toggle('active', el.dataset.lk === ak));
+}
+
+function renderOrderbook() {
+  const asks = S.books.asks.slice(0, 5), bids = S.books.bids.slice(0, 5);
+  const maxSz = Math.max(...asks.map(a => a[1]), ...bids.map(b => b[1]), 0.01);
+  const askSum = asks.reduce((s, x) => s + x[1], 0), bidSum = bids.reduce((s, x) => s + x[1], 0);
+  const bestA = asks[0]?.[0], bestB = bids[0]?.[0];
+  if (bestA && bestB) {
+    $('ob-spread').textContent = `价差 ${(bestA - bestB).toFixed(2)} (${(((bestA - bestB) / bestB) * 100).toFixed(3)}%)`;
+  }
+  const imb = (bidSum + askSum) ? Math.round((bidSum / (bidSum + askSum)) * 100) : 50;
+  $('ob-imb').textContent = `买盘 ${imb}% / 卖盘 ${100 - imb}%`;
+
+  // Display asks high->low so best ask sits right above mid price
+  $('ob-asks').innerHTML = [...asks].reverse().map(a => {
+    const w = clamp((a[1] / maxSz) * 100, 4, 100).toFixed(1);
+    return `<div class="ob-row ob-ask"><div class="ob-fill" style="width:${w}%"></div><span class="ob-px">${fmtPx(a[0])}</span><span class="ob-sz">${a[1].toFixed(2)}</span></div>`;
+  }).join('');
+  $('ob-bids').innerHTML = bids.map(b => {
+    const w = clamp((b[1] / maxSz) * 100, 4, 100).toFixed(1);
+    return `<div class="ob-row ob-bid"><div class="ob-fill" style="width:${w}%"></div><span class="ob-px">${fmtPx(b[0])}</span><span class="ob-sz">${b[1].toFixed(2)}</span></div>`;
+  }).join('');
+}
+
+function renderTrades(pulseFirst = false) {
+  $('tape-list').innerHTML = S.trades.slice(0, 8).map((t, i) => {
+    const col = t.side === 'buy' ? 'var(--up)' : 'var(--dn)';
+    return `<div class="tape-row${pulseFirst && i === 0 ? ' fresh' : ''}">
+      <span style="color:${col};font-weight:600">${fmtPx(t.px)}</span>
+      <span style="color:var(--fg)">${t.sz.toFixed(2)}</span>
+      <span style="color:var(--muted)">${fmtClock(t.ts)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderFundingOI() {
+  const fPct = S.funding.rate * 100;
+  const fv = $('fd-val');
+  fv.textContent = `${fPct >= 0 ? '+' : ''}${fPct.toFixed(4)}%`;
+  fv.style.color = fPct > 0.03 ? 'var(--dn)' : (fPct < 0 ? 'var(--up)' : 'var(--gold)');
+  $('oi-val').textContent = `${fmtVol(S.oi.ccy)} ZEC`;
+  $('oi-usd').textContent = S.oi.usd ? `$${(S.oi.usd / 1e6).toFixed(1)}M` : '--';
+}
+
+function tickFundingCountdown() {
+  if (!S.funding.nextTs) return;
+  const rem = Math.max(0, Math.floor((S.funding.nextTs - Date.now()) / 1000));
+  const h = Math.floor(rem / 3600), m = Math.floor((rem % 3600) / 60), s = rem % 60;
+  const p = n => String(n).padStart(2, '0');
+  $('fd-cd').textContent = `距结算 ${p(h)}:${p(m)}:${p(s)}`;
+}
+
+function renderMatrix() {
+  renderFundingOI();
+  $('mtx-list').innerHTML = MATRIX_TFS.map(tf => {
+    const s = S.indCache[tf]?.summary;
+    if (!s) return '';
+    const rsi = s.rsi != null ? s.rsi : 50;
+    const rsiCol = rsi >= 70 ? 'var(--dn)' : (rsi <= 30 ? 'var(--up)' : 'var(--gold)');
+    const mH = s.macdH, mTxt = mH == null ? '--' : (mH >= 0 ? (mH >= (s.macdHp || 0) ? '多头放量' : '红柱收敛') : (mH <= (s.macdHp || 0) ? '空头放量' : '绿柱收敛'));
+    const mCol = (mH || 0) >= 0 ? 'var(--up)' : 'var(--dn)';
+    return `<div class="mtx-row">
+      <div class="mtx-top">
+        <span class="mtx-tf">${tf}</span>
+        <span class="mtx-badge ${s.cls === 'st-flat' ? '' : s.cls}" style="${s.cls === 'st-flat' ? 'color:var(--gold);background:rgba(227,192,125,0.12)' : ''}">${s.align}</span>
+      </div>
+      <div class="mtx-grid">
+        <div><span class="d-sub">RSI14</span> <strong style="color:${rsiCol}">${rsi.toFixed(1)}</strong>
+          <div class="rsi-track"><div class="rsi-fill" style="width:${clamp(rsi, 4, 100)}%;background:${rsiCol}"></div></div>
+        </div>
+        <div><span class="d-sub">MACD</span><div style="color:${mCol};font-weight:600">${mTxt}</div></div>
+        <div><span class="d-sub">BOLL 宽/%B</span><div>${s.bw != null ? s.bw.toFixed(1) + '%' : '--'} · ${(s.pb * 100).toFixed(0)}%</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)">
+        <span>EMA20 ${fmtPx(s.e20)} / 50 ${fmtPx(s.e50)}</span>
+        <span>ATR ${s.atrPct.toFixed(2)}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderScenarios() {
+  if (S.levels.length < 4) return;
+  const px = S.ticker.last;
+  const [lvR2, lvR1, lvS1, lvS2] = S.levels;
+  const ind = S.indCache[S.tf]?.summary;
+  const e20 = ind?.e20 || px;
+
+  // Dynamic scenarios derived from live price & key structure
+  const bullTrig = lvR1.price, bullT1 = lvR2.price, bullStop = r2(Math.max(lvS1.price, px - (S.indCache[S.tf]?.atr || 10) * 1.1));
+  const bearTrig = lvS1.price, bearT1 = lvS2.price, bearStop = lvR1.price;
+  const ntLo = lvS1.price, ntHi = lvR1.price;
+  const inZone = px >= ntLo && px <= ntHi;
+
+  $('sc-list').innerHTML = `
+    <div class="sc-card">
+      <div class="sc-head"><span style="color:var(--up)">▲ 看涨突破剧本</span><span style="color:var(--up)">距触发 ${fmtPct(((bullTrig - px) / px) * 100)}</span></div>
+      <div style="color:var(--muted)">放量站稳 R1 <strong style="color:var(--fg)">${fmtPx(bullTrig)}</strong>（或回踩 EMA20 ${fmtPx(e20)} 企稳）看高至 R2 <strong style="color:var(--up)">${fmtPx(bullT1)}</strong>，跌破 ${fmtPx(bullStop)} 失效。</div>
+      <div class="sc-chips">
+        <button class="px-chip tap" data-fill="entry" data-px="${bullTrig}" data-lk="R1">填入开仓 ${fmtPx(bullTrig)}</button>
+        <button class="px-chip tap" data-fill="stop" data-px="${bullStop}" data-lk="S1">填入止损 ${fmtPx(bullStop)}</button>
+      </div>
+    </div>
+    <div class="sc-card">
+      <div class="sc-head"><span style="color:var(--dn)">▼ 看跌破位剧本</span><span style="color:var(--dn)">距触发 ${fmtPct(((bearTrig - px) / px) * 100)}</span></div>
+      <div style="color:var(--muted)">实体有效跌破 S1 <strong style="color:var(--fg)">${fmtPx(bearTrig)}</strong> 下看 S2 <strong style="color:var(--dn)">${fmtPx(bearT1)}</strong>，放量站回 R1 ${fmtPx(bearStop)} 空单止损。</div>
+      <div class="sc-chips">
+        <button class="px-chip tap" data-fill="entry" data-px="${bearTrig}" data-lk="S1">填入开仓 ${fmtPx(bearTrig)}</button>
+        <button class="px-chip tap" data-fill="stop" data-px="${bearStop}" data-lk="R1">填入止损 ${fmtPx(bearStop)}</button>
+      </div>
+    </div>
+    <div class="sc-card" style="border-color:${inZone ? 'rgba(227,192,125,0.34)' : 'var(--bd)'}">
+      <div class="sc-head"><span style="color:var(--gold)">◆ 观望震荡区间</span><span style="color:var(--gold)">${inZone ? '现价处于区间内' : '已走出区间'}</span></div>
+      <div style="font-size:13px;font-weight:700">${fmtPx(ntLo)} ~ ${fmtPx(ntHi)} USDT</div>
+      <div style="color:var(--muted)">S1 与 R1 夹缝区间宽 ${(((ntHi - ntLo) / px) * 100).toFixed(2)}%，中间开单盈亏比偏低。</div>
+    </div>
+  `;
+
+  $('sc-list').querySelectorAll('.px-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = +btn.dataset.px;
+      focusLevelOnChart(p, btn.dataset.lk);
+      if (btn.dataset.fill === 'entry') $('rk-entry').value = fmtPx(p);
+      else $('rk-stop').value = fmtPx(p);
+      recalcRisk();
+    });
+  });
+
+  if (!$('rk-entry').value) $('rk-entry').value = fmtPx(px);
+  if (!$('rk-stop').value) $('rk-stop').value = fmtPx(lvS1.price);
+  recalcRisk();
+}
+
+function recalcRisk() {
+  const loss = parseFloat($('rk-loss').value);
+  const entry = parseFloat($('rk-entry').value);
+  const stop = parseFloat($('rk-stop').value);
+  const out = $('rk-out');
+  if (!isFinite(loss) || !isFinite(entry) || !isFinite(stop) || entry <= 0 || Math.abs(entry - stop) < 0.01) {
+    out.innerHTML = `<span style="color:var(--muted);grid-column:1/-1">请输入有效开仓价与止损价（不可相等）</span>`;
+    return;
+  }
+  const diff = Math.abs(entry - stop);
+  const stopPct = (diff / entry) * 100;
+  const qty = loss / diff;
+  const notional = qty * entry;
+  const dir = entry > stop ? '做多 Long' : '做空 Short';
+  const dirCol = entry > stop ? 'var(--up)' : 'var(--dn)';
+  out.innerHTML = `
+    <div><span class="d-sub">方向 · 止损幅</span><div style="color:${dirCol};font-weight:700">${dir} · ${stopPct.toFixed(2)}%</div></div>
+    <div><span class="d-sub">建议开仓量</span><div style="color:var(--gold);font-weight:700">${qty.toFixed(3)} ZEC</div></div>
+    <div><span class="d-sub">名义仓位价值</span><div style="font-weight:700">$${notional.toFixed(0)}</div></div>
+    <div><span class="d-sub">10x 保证金参考</span><div style="font-weight:700">$${(notional / 10).toFixed(1)}</div></div>
+  `;
+}
+
+// ============================================================================
+// 10. 60fps High-DPI Canvas 2D Engine (K-Line + BOLL + EMA + Sub-Charts)
+// ============================================================================
+const canvas = $('kline-canvas');
+const ctx = canvas.getContext('2d', { alpha: false });
+let cW = 800, cH = 500, dpr = 1;
+
+function getGeo() {
+  const narrow = cW < 520;
+  const padL = 6, padT = 16, axisW = narrow ? 56 : 68, timeH = 22, gapH = 12;
+  const plotW = Math.max(80, cW - padL - axisW);
+  const usableH = Math.max(140, cH - padT - timeH);
+  const mainH = Math.floor(usableH * 0.72);
+  const subT = padT + mainH + gapH;
+  const subH = Math.max(48, usableH - mainH - gapH);
+  return { padL, padT, axisW, timeH, gapH, plotW, mainH, subT, subH, narrow };
+}
+
+function positionSubSwitcher() {
+  const G = getGeo();
+  const sw = $('sub-switcher');
+  sw.style.top = (G.padT + G.mainH + 2) + 'px';
+  updateSlider('#sub-switcher .sub-btn.active', '#sub-slider', 2);
+}
+
+function resizeCanvas() {
+  const st = $('chart-stage');
+  const rect = st.getBoundingClientRect();
+  cW = Math.max(120, Math.floor(rect.width));
+  cH = Math.max(180, Math.floor(rect.height));
+  dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(cW * dpr);
+  canvas.height = Math.round(cH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  positionSubSwitcher();
+  updateSlider('#tf-group .cap-btn.active', '#tf-slider', 2);
+  updateSlider('#dash-tabs .dtab-btn.active', '#tab-slider', 3);
+}
+
+function updateSlider(btnSel, sliderSel, pad) {
+  const btn = document.querySelector(btnSel), sl = document.querySelector(sliderSel);
+  if (!btn || !sl) return;
+  sl.style.width = btn.offsetWidth + 'px';
+  sl.style.transform = `translateX(${btn.offsetLeft - pad}px)`;
+}
+
+function easeOut(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3.2); }
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function diamond(c, x, y, r) {
+  c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath();
+}
+function niceStep(range, ticks) {
+  const raw = range / Math.max(2, ticks), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f <= 1.5 ? 1 : f <= 3 ? 2 : f <= 7 ? 5 : 10) * p;
+}
+function viewBounds(n) {
+  S.visCount = clamp(S.visCount, 22, Math.min(220, Math.max(30, n)));
+  return { minEnd: Math.min(n - 1, Math.max(8, S.visCount * 0.45)), maxEnd: n - 0.35 + Math.max(2.2, S.visCount * 0.06) };
+}
+
+function drawFrame(now) {
+  const dt = Math.min(0.05, (now - S.lastFrame) / 1000);
+  S.lastFrame = now;
+  const bars = S.bars[S.tf] || [], n = bars.length;
+  if (!n) { requestAnimationFrame(drawFrame); return; }
+
+  const G = getGeo(), ind = S.indCache[S.tf];
+  const { minEnd, maxEnd } = viewBounds(n);
+
+  // Smooth Focus Easing or Inertial Pan + Edge Rubber-Band Spring
+  if (S.targetViewEnd != null) {
+    S.viewEnd += (S.targetViewEnd - S.viewEnd) * (REDUCED ? 1 : Math.min(1, dt * 12));
+    if (Math.abs(S.targetViewEnd - S.viewEnd) < 0.03) { S.viewEnd = S.targetViewEnd; S.targetViewEnd = null; }
+  } else if (!S.isDragging && !S.isPinching) {
+    if (Math.abs(S.velBars) > 0.008) {
+      S.viewEnd += S.velBars;
+      S.velBars *= Math.pow(0.91, dt * 60);
+    } else S.velBars = 0;
+    if (S.viewEnd < minEnd) { S.velBars *= 0.6; S.viewEnd += (minEnd - S.viewEnd) * Math.min(1, dt * 14); }
+    else if (S.viewEnd > maxEnd) { S.velBars *= 0.6; S.viewEnd += (maxEnd - S.viewEnd) * Math.min(1, dt * 14); }
+  }
+  $('reset-view').classList.toggle('show', S.viewEnd < n - 6);
+
+  // 120ms Smooth Lerp on Latest Live Candle
+  const realLast = bars[n - 1];
+  if (!S.liveAnim.ready || REDUCED) {
+    Object.assign(S.liveAnim, { o: realLast.o, h: realLast.h, l: realLast.l, c: realLast.c, v: realLast.v, ready: true });
+  } else {
+    const k = Math.min(1, dt / 0.12);
+    S.liveAnim.o += (realLast.o - S.liveAnim.o) * k;
+    S.liveAnim.h += (realLast.h - S.liveAnim.h) * k;
+    S.liveAnim.l += (realLast.l - S.liveAnim.l) * k;
+    S.liveAnim.c += (realLast.c - S.liveAnim.c) * k;
+    S.liveAnim.v += (realLast.v - S.liveAnim.v) * k;
+  }
+
+  // Smooth Toggle Fade Alphas
+  for (const k of ['ema', 'boll', 'sr', 'vma']) {
+    const tgt = S.inds[k] ? 1 : 0;
+    S.indAlpha[k] += (tgt - S.indAlpha[k]) * (REDUCED ? 1 : Math.min(1, dt * 14));
+  }
+  S.subAlpha += (1 - S.subAlpha) * (REDUCED ? 1 : Math.min(1, dt * 12));
+
+  // Entrance wave progress (380ms)
+  const rawEnt = S.enterDur > 0 ? Math.min(1, (now - S.enterStart) / S.enterDur) : 1;
+  const entEase = easeOut(rawEnt);
+
+  // Crosshair & Level Glow Lerp
+  S.crossAlpha += ((S.crossOn ? 1 : 0) - S.crossAlpha) * (REDUCED ? 1 : Math.min(1, dt * 18));
+  if (S.crossAlpha < 0.005) S.crossAlpha = 0;
+  S.crossX += (S.crossTX - S.crossX) * (REDUCED ? 1 : Math.min(1, dt * 28));
+  S.crossY += (S.crossTY - S.crossY) * (REDUCED ? 1 : Math.min(1, dt * 28));
+
+  const actLv = S.hoveredLevel || S.pinnedLevel;
+  for (const k of ['R2', 'R1', 'S1', 'S2']) {
+    S.levelGlow[k] += ((actLv === k ? 1 : 0) - S.levelGlow[k]) * (REDUCED ? 1 : Math.min(1, dt * 14));
+  }
+
+  // Slice Visible Bars
+  const viewStart = S.viewEnd - S.visCount;
+  const stepX = G.plotW / S.visCount;
+  const firstI = Math.max(0, Math.floor(viewStart) - 1);
+  const lastI = Math.min(n - 1, Math.ceil(S.viewEnd) + 1);
+  const iToX = i => G.padL + (i - viewStart + 0.5) * stepX;
+
+  let lo = Infinity, hi = -Infinity, maxVol = 0, swH = firstI, swL = firstI;
+  for (let i = firstI; i <= lastI; i++) {
+    const b = i === n - 1 ? S.liveAnim : bars[i];
+    if (b.h > hi) { hi = b.h; swH = i; }
+    if (b.l < lo) { lo = b.l; swL = i; }
+    if (b.v > maxVol) maxVol = b.v;
+    if (ind && S.inds.boll) {
+      if (ind.boll.up[i] != null) hi = Math.max(hi, ind.boll.up[i]);
+      if (ind.boll.lo[i] != null) lo = Math.min(lo, ind.boll.lo[i]);
+    }
+  }
+  if (!isFinite(lo) || !isFinite(hi) || hi <= lo) { lo = 760; hi = 860; }
+  const padR = (hi - lo) * 0.11;
+  if (!S.yInit || REDUCED) { S.yMin = lo - padR; S.yMax = hi + padR; S.yInit = true; }
+  else {
+    const k = Math.min(1, dt * 13);
+    S.yMin += (lo - padR - S.yMin) * k;
+    S.yMax += (hi + padR - S.yMax) * k;
+  }
+  const ySpan = Math.max(0.01, S.yMax - S.yMin);
+  const pToY = p => G.padT + (1 - (p - S.yMin) / ySpan) * G.mainH;
+  const yToP = y => S.yMin + (1 - (y - G.padT) / G.mainH) * ySpan;
+
+  // --- Clear Obsidian Canvas ---
+  ctx.fillStyle = COL.bg;
+  ctx.fillRect(0, 0, cW, cH);
+
+  // Subtle Ambient Obsidian Radial Glow
+  const amb = ctx.createRadialGradient(G.plotW * 0.68, G.padT + G.mainH * 0.3, 18, G.plotW * 0.68, G.padT + G.mainH * 0.3, Math.max(G.plotW, G.mainH) * 0.85);
+  amb.addColorStop(0, 'rgba(24,201,168,0.028)');
+  amb.addColorStop(0.5, 'rgba(227,192,125,0.015)');
+  amb.addColorStop(1, 'rgba(8,10,14,0)');
+  ctx.fillStyle = amb;
+  ctx.fillRect(0, 0, G.padL + G.plotW, cH);
+
+  // --- Horizontal Grid & Right Price Axis ---
+  const pStep = niceStep(ySpan, G.mainH < 300 ? 5 : 7);
+  ctx.font = '500 10.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  for (let p = Math.ceil(S.yMin / pStep) * pStep; p <= S.yMax; p += pStep) {
+    const y = Math.round(pToY(p)) + 0.5;
+    if (y < G.padT + 4 || y > G.padT + G.mainH - 4) continue;
+    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(G.padL, y); ctx.lineTo(G.padL + G.plotW, y); ctx.stroke();
+    ctx.fillStyle = COL.muted;
+    ctx.fillText(p.toFixed(pStep < 1 ? 2 : 1), G.padL + G.plotW + 7, y);
+  }
+
+  // --- Vertical Time Grid ---
+  const barStep = Math.max(1, Math.ceil((G.narrow ? 66 : 86) / Math.max(1, stepX)));
+  ctx.textAlign = 'center';
+  for (let i = Math.floor(firstI / barStep) * barStep; i <= lastI; i += barStep) {
+    if (i < 0 || i >= n) continue;
+    const x = Math.round(iToX(i)) + 0.5;
+    if (x < G.padL + 16 || x > G.padL + G.plotW - 16) continue;
+    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, G.padT); ctx.lineTo(x, G.subT + G.subH); ctx.stroke();
+    ctx.fillStyle = COL.muted;
+    ctx.fillText(fmtAxisT(bars[i].ts, S.tf), x, cH - G.timeH / 2);
+  }
+
+  // --- Main Chart Clipped Layer ---
+  ctx.save();
+  ctx.beginPath(); ctx.rect(G.padL, G.padT, G.plotW, G.mainH); ctx.clip();
+
+  // Crosshair Vertical Spotlight Column behind Active Candle
+  let snapIdx = -1;
+  if (S.crossAlpha > 0.01) {
+    const cx = clamp(S.crossX, G.padL, G.padL + G.plotW);
+    snapIdx = clamp(Math.round(viewStart + (cx - G.padL) / stepX - 0.5), 0, n - 1);
+    const sx = iToX(snapIdx);
+    const colW = Math.max(6, stepX * 0.92);
+    ctx.fillStyle = `rgba(227,192,125,${0.055 * S.crossAlpha})`;
+    ctx.fillRect(sx - colW / 2, G.padT, colW, G.mainH);
+  }
+
+  // Bollinger Cloud & Rails
+  if (ind && S.indAlpha.boll > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = S.indAlpha.boll;
+    if (rawEnt < 1) { ctx.beginPath(); ctx.rect(G.padL, G.padT, G.plotW * entEase, G.mainH); ctx.clip(); }
+    const upPts = [], loPts = [], midPts = [];
+    for (let i = Math.max(0, firstI - 1); i <= Math.min(n - 1, lastI + 1); i++) {
+      if (ind.boll.up[i] != null) {
+        const x = iToX(i);
+        upPts.push([x, pToY(ind.boll.up[i])]);
+        midPts.push([x, pToY(ind.boll.mid[i])]);
+        loPts.push([x, pToY(ind.boll.lo[i])]);
+      }
+    }
+    if (upPts.length > 1) {
+      ctx.beginPath();
+      upPts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      for (let i = loPts.length - 1; i >= 0; i--) ctx.lineTo(loPts[i][0], loPts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(96,165,250,0.065)';
+      ctx.fill();
+
+      const strokePts = (pts, col, dash) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash(dash || []);
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+      };
+      strokePts(upPts, 'rgba(96,165,250,0.34)');
+      strokePts(loPts, 'rgba(96,165,250,0.34)');
+      strokePts(midPts, 'rgba(96,165,250,0.24)', [3, 3]);
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  // Key Level Horizontal Zones + Champagne Scan Wave
+  if (S.indAlpha.sr > 0.02) {
+    ctx.save();
+    for (const lv of S.levels) {
+      const y = pToY(lv.price);
+      if (y < G.padT - 18 || y > G.padT + G.mainH + 18) continue;
+      const g = S.levelGlow[lv.key] || 0;
+      const isR = lv.type === 'res';
+      const bh = clamp((G.mainH / ySpan) * (lv.price * 0.0022), 3.5, 10) + g * 3.5;
+
+      ctx.globalAlpha = S.indAlpha.sr;
+      ctx.fillStyle = g > 0.05 ? `rgba(227,192,125,${0.06 + g * 0.11})` : (isR ? 'rgba(240,82,110,0.048)' : 'rgba(24,201,168,0.048)');
+      ctx.fillRect(G.padL, y - bh, G.plotW, bh * 2);
+
+      // Champagne Scan Wave on Click Focus
+      if (S.scanWave && S.scanWave.key === lv.key) {
+        const sp = (now - S.scanWave.start) / 620;
+        if (sp < 1) {
+          const sx = G.padL + sp * G.plotW;
+          const swGrad = ctx.createLinearGradient(sx - 90, y, sx + 90, y);
+          swGrad.addColorStop(0, 'rgba(227,192,125,0)');
+          swGrad.addColorStop(0.5, `rgba(227,192,125,${0.55 * (1 - sp)})`);
+          swGrad.addColorStop(1, 'rgba(227,192,125,0)');
+          ctx.fillStyle = swGrad;
+          ctx.fillRect(G.padL, y - bh - 2, G.plotW, (bh + 2) * 2);
+        } else S.scanWave = null;
+      }
+
+      const ly = Math.round(y) + 0.5;
+      ctx.save();
+      ctx.strokeStyle = g > 0.08 ? `rgba(227,192,125,${0.58 + g * 0.42})` : (isR ? 'rgba(240,82,110,0.42)' : 'rgba(24,201,168,0.42)');
+      ctx.lineWidth = 1 + g * 0.8; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(G.padL, ly); ctx.lineTo(G.padL + G.plotW, ly); ctx.stroke();
+      ctx.restore();
+
+      if (g > 0.08) {
+        ctx.save(); ctx.globalAlpha = g * S.indAlpha.sr;
+        const txt = `${lv.key}  ${fmtPx(lv.price)}  (${fmtPct(lv.distPct)})`;
+        ctx.font = '600 10.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
+        const tw = ctx.measureText(txt).width + 16;
+        const bx = G.padL + 10, by = clamp(ly - 10, G.padT + 4, G.padT + G.mainH - 22);
+        roundRect(ctx, bx, by, tw, 20, 6);
+        ctx.fillStyle = 'rgba(19,24,34,0.92)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(227,192,125,0.70)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = COL.gold; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, bx + 8, by + 10.5);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Candlesticks (380ms Left-to-Right Staggered Wave Entrance)
+  const bodyW = clamp(stepX * 0.66, 2, 18);
+  const spanN = Math.max(1, lastI - firstI);
+  for (let i = firstI; i <= lastI; i++) {
+    const b = i === n - 1 ? S.liveAnim : bars[i];
+    const x = iToX(i), up = b.c >= b.o;
+    let p = 1;
+    if (rawEnt < 1) {
+      const delay = ((i - firstI) / spanN) * 0.42;
+      p = easeOut(clamp((rawEnt - delay) / 0.58, 0, 1));
+      if (p <= 0.001) continue;
+    }
+    const yO = pToY(b.o), yC = pToY(b.c), yH = pToY(b.h), yL = pToY(b.l);
+    const mid = (yO + yC) * 0.5;
+    const aH = mid + (yH - mid) * p, aL = mid + (yL - mid) * p;
+    const top = Math.min(yO, yC), bh = Math.max(1.2, Math.abs(yC - yO));
+    const aTop = mid + (top - mid) * p, aBH = Math.max(1.1, bh * p);
+
+    ctx.globalAlpha = 0.25 + 0.75 * p;
+    const wx = Math.round(x) + 0.5;
+    ctx.strokeStyle = up ? COL.up : COL.dn;
+    ctx.lineWidth = stepX > 12 ? 1.3 : 1;
+    ctx.beginPath(); ctx.moveTo(wx, aH); ctx.lineTo(wx, aL); ctx.stroke();
+
+    ctx.fillStyle = up ? COL.upF : COL.dnF;
+    if (bodyW >= 4 && aBH >= 3) { roundRect(ctx, x - bodyW / 2, aTop, bodyW, aBH, Math.min(1.6, bodyW * 0.2)); ctx.fill(); }
+    else ctx.fillRect(x - bodyW / 2, aTop, bodyW, aBH);
+  }
+  ctx.globalAlpha = 1;
+
+  // EMA20 / EMA50 / EMA200 Paths
+  if (ind && S.indAlpha.ema > 0.02) {
+    const drawLine = (ser, col, w) => {
+      ctx.save(); ctx.globalAlpha = S.indAlpha.ema;
+      if (rawEnt < 1) { ctx.beginPath(); ctx.rect(G.padL, G.padT, G.plotW * entEase, G.mainH); ctx.clip(); }
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round';
+      ctx.beginPath(); let st = false;
+      for (let i = Math.max(0, firstI - 1); i <= Math.min(n - 1, lastI + 1); i++) {
+        if (ser[i] == null) continue;
+        const x = iToX(i), y = pToY(ser[i]);
+        if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+    };
+    drawLine(ind.ema200, COL.ema200, 1.3);
+    drawLine(ind.ema50, COL.ema50, 1.45);
+    drawLine(ind.ema20, COL.gold, 1.55);
+  }
+
+  // Swing High / Low Diamond Markers
+  if (rawEnt > 0.65 && lastI >= firstI) {
+    ctx.save(); ctx.globalAlpha = clamp((rawEnt - 0.65) / 0.35, 0, 1);
+    const drawSw = (idx, isH) => {
+      const b = bars[idx], x = iToX(idx), y = isH ? pToY(b.h) - 9 : pToY(b.l) + 9, c = isH ? COL.gold : COL.dn;
+      ctx.fillStyle = isH ? 'rgba(227,192,125,0.22)' : 'rgba(240,82,110,0.22)'; diamond(ctx, x, y, 7); ctx.fill();
+      ctx.fillStyle = c; diamond(ctx, x, y, 3.5); ctx.fill();
+      const txt = fmtPx(isH ? b.h : b.l);
+      ctx.font = '600 10px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
+      const rightSide = x > G.padL + G.plotW - ctx.measureText(txt).width - 18;
+      ctx.textAlign = rightSide ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = c;
+      ctx.fillText(txt, rightSide ? x - 9 : x + 9, y);
+    };
+    drawSw(swH, true); drawSw(swL, false);
+    ctx.restore();
+  }
+
+  // Event Water-Ripple Bursts (Key Level Touch / Abnormal Volume)
+  S.ripples = S.ripples.filter(rp => now - rp.start < 900);
+  for (const rp of S.ripples) {
+    const t = (now - rp.start) / 900;
+    const x = iToX(rp.idx), y = pToY(rp.price);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, 4 + easeOut(t) * 34, 0, Math.PI * 2);
+    ctx.strokeStyle = rp.color; ctx.globalAlpha = (1 - t) * 0.72; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Breathing Live Price Dotted Line + Radar Beacon
+  const liveY = pToY(S.liveAnim.c), liveUp = S.liveAnim.c >= S.liveAnim.o, liveCol = liveUp ? COL.up : COL.dn;
+  if (liveY >= G.padT && liveY <= G.padT + G.mainH) {
+    const ly = Math.round(liveY) + 0.5;
+    ctx.save();
+    ctx.strokeStyle = liveUp ? 'rgba(24,201,168,0.68)' : 'rgba(240,82,110,0.68)';
+    ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(G.padL, ly); ctx.lineTo(G.padL + G.plotW, ly); ctx.stroke();
+    ctx.restore();
+
+    const pulse = REDUCED ? 0.5 : (0.5 + 0.5 * Math.sin(now / 360));
+    const bx = Math.min(G.padL + G.plotW - 4, iToX(n - 1));
+    if (bx >= G.padL) {
+      ctx.beginPath(); ctx.arc(bx, liveY, 5 + pulse * 9, 0, Math.PI * 2);
+      ctx.fillStyle = liveUp ? `rgba(24,201,168,${0.28 * (1 - pulse * 0.72)})` : `rgba(240,82,110,${0.28 * (1 - pulse * 0.72)})`;
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(bx, liveY, 2.8, 0, Math.PI * 2); ctx.fillStyle = liveCol; ctx.fill();
+    }
+  }
+  ctx.restore(); // end main chart clip
+
+  // --- Right Axis Price Capsules ---
+  const axisPill = (y, label, bg, fg, bd) => {
+    const ty = clamp(y, G.padT + 9, G.padT + G.mainH - 9);
+    const x = G.padL + G.plotW + 2, w = G.axisW - 4, h = 18;
+    roundRect(ctx, x, ty - h / 2, w, h, 5);
+    ctx.fillStyle = bg; ctx.fill();
+    if (bd) { ctx.strokeStyle = bd; ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.fillStyle = fg; ctx.font = '600 10px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + w / 2, ty + 0.5);
+  };
+
+  if (S.indAlpha.sr > 0.05) {
+    ctx.save(); ctx.globalAlpha = S.indAlpha.sr;
+    for (const lv of S.levels) {
+      const y = pToY(lv.price);
+      if (y < G.padT - 8 || y > G.padT + G.mainH + 8) continue;
+      const g = S.levelGlow[lv.key] || 0, isR = lv.type === 'res';
+      axisPill(y, `${lv.key} ${lv.price.toFixed(G.narrow ? 0 : 1)}`,
+        g > 0.1 ? 'rgba(227,192,125,0.24)' : (isR ? 'rgba(240,82,110,0.16)' : 'rgba(24,201,168,0.16)'),
+        g > 0.1 ? COL.gold : (isR ? COL.dn : COL.up),
+        g > 0.1 ? 'rgba(227,192,125,0.8)' : (isR ? 'rgba(240,82,110,0.4)' : 'rgba(24,201,168,0.4)'));
+    }
+    ctx.restore();
+  }
+  if (liveY >= G.padT - 10 && liveY <= G.padT + G.mainH + 10) {
+    // Breathing halo behind right-axis live price pill
+    const p2 = REDUCED ? 0.5 : (0.5 + 0.5 * Math.sin(now / 380));
+    const ty = clamp(liveY, G.padT + 9, G.padT + G.mainH - 9);
+    ctx.save();
+    ctx.shadowColor = liveCol; ctx.shadowBlur = 6 + p2 * 10;
+    axisPill(ty, fmtPx(S.liveAnim.c), liveCol, '#080A0E', null);
+    ctx.restore();
+  }
+
+  // --- Hairline Dividers ---
+  const sepY = Math.round(G.padT + G.mainH + G.gapH * 0.5) + 0.5;
+  ctx.strokeStyle = COL.sep; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(G.padL, sepY); ctx.lineTo(cW, sepY);
+  const axX = Math.round(G.padL + G.plotW) + 0.5;
+  ctx.moveTo(axX, 0); ctx.lineTo(axX, G.subT + G.subH); ctx.stroke();
+
+  // --- Sub-Chart Layer (Volume / MACD / RSI with Smooth Morph Alpha) ---
+  ctx.save();
+  ctx.beginPath(); ctx.rect(G.padL, G.subT, G.plotW, G.subH); ctx.clip();
+  ctx.globalAlpha = S.subAlpha;
+  const subBase = G.subT + G.subH;
+
+  if (S.subMode === 'vol') {
+    const vMax = Math.max(1, maxVol * 1.18);
+    const vToY = v => subBase - (v / vMax) * (G.subH - 18);
+    for (let i = firstI; i <= lastI; i++) {
+      const b = i === n - 1 ? S.liveAnim : bars[i];
+      const x = iToX(i), up = b.c >= b.o;
+      let p = 1;
+      if (rawEnt < 1) { p = easeOut(clamp((rawEnt - ((i - firstI) / spanN) * 0.42) / 0.58, 0, 1)); if (p <= 0.001) continue; }
+      const vMa = ind?.volMa20?.[i];
+      const spike = vMa != null && b.v > 2 * vMa;
+      const isHot = i === snapIdx;
+      const h = Math.max(1.5, (subBase - vToY(b.v)) * p);
+      const y = subBase - h, w = isHot ? bodyW * 1.16 : bodyW, bx = x - w / 2;
+
+      if (spike) {
+        const aura = ctx.createLinearGradient(x, Math.max(G.subT, y - 10), x, subBase);
+        aura.addColorStop(0, 'rgba(227,192,125,0.30)'); aura.addColorStop(1, 'rgba(227,192,125,0.02)');
+        ctx.fillStyle = aura; ctx.fillRect(bx - 1.5, Math.max(G.subT, y - 8), w + 3, h + 8);
+      }
+      ctx.fillStyle = up ? (spike || isHot ? COL.upVH : COL.upV) : (spike || isHot ? COL.dnVH : COL.dnV);
+      ctx.fillRect(bx, y, w, h);
+
+      if (spike && p > 0.75) {
+        const ty = Math.max(G.subT + 14, y - 4);
+        ctx.fillStyle = COL.gold;
+        ctx.beginPath(); ctx.moveTo(x, ty - 4.2); ctx.lineTo(x + 3.2, ty + 0.8); ctx.lineTo(x - 3.2, ty + 0.8); ctx.closePath(); ctx.fill();
+      }
+    }
+    if (ind && S.indAlpha.vma > 0.02) {
+      ctx.save(); ctx.globalAlpha = S.subAlpha * S.indAlpha.vma;
+      ctx.strokeStyle = 'rgba(227,192,125,0.85)'; ctx.lineWidth = 1.25; ctx.beginPath(); let st = false;
+      for (let i = Math.max(0, firstI - 1); i <= Math.min(n - 1, lastI + 1); i++) {
+        const mv = ind.volMa20[i]; if (mv == null) continue;
+        const x = iToX(i), y = vToY(mv);
+        if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+  } else if (S.subMode === 'macd' && ind) {
+    let mAbs = 0.1;
+    for (let i = firstI; i <= lastI; i++) {
+      if (ind.macd.dif[i] != null) mAbs = Math.max(mAbs, Math.abs(ind.macd.dif[i]), Math.abs(ind.macd.dea[i] || 0), Math.abs(ind.macd.hist[i] || 0));
+    }
+    mAbs *= 1.15;
+    const midY = G.subT + 14 + (G.subH - 18) * 0.5;
+    const mToY = v => midY - (v / mAbs) * ((G.subH - 20) * 0.48);
+    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.padL, midY); ctx.lineTo(G.padL + G.plotW, midY); ctx.stroke();
+
+    for (let i = firstI; i <= lastI; i++) {
+      const hv = ind.macd.hist[i]; if (hv == null) continue;
+      const x = iToX(i), y = mToY(hv);
+      ctx.fillStyle = hv >= 0 ? 'rgba(24,201,168,0.52)' : 'rgba(240,82,110,0.52)';
+      ctx.fillRect(x - bodyW / 2, Math.min(midY, y), bodyW, Math.max(1, Math.abs(y - midY)));
+    }
+    const drawM = (ser, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.beginPath(); let st = false;
+      for (let i = firstI; i <= lastI; i++) {
+        if (ser[i] == null) continue;
+        const x = iToX(i), y = mToY(ser[i]);
+        if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    drawM(ind.macd.dea, COL.gold); drawM(ind.macd.dif, COL.ema50);
+  } else if (S.subMode === 'rsi' && ind) {
+    const rToY = v => G.subT + 14 + (1 - v / 100) * (G.subH - 18);
+    const y70 = rToY(70), y30 = rToY(30);
+    ctx.fillStyle = 'rgba(227,192,125,0.05)'; ctx.fillRect(G.padL, y70, G.plotW, y30 - y70);
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(G.padL, y70); ctx.lineTo(G.padL + G.plotW, y70);
+    ctx.moveTo(G.padL, y30); ctx.lineTo(G.padL + G.plotW, y30); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = COL.gold; ctx.lineWidth = 1.5; ctx.beginPath(); let st = false;
+    for (let i = firstI; i <= lastI; i++) {
+      if (ind.rsi[i] == null) continue;
+      const x = iToX(i), y = rToY(ind.rsi[i]);
+      if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Sub-chart right axis caption
+  ctx.fillStyle = COL.muted; ctx.font = '500 9.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  if (S.subMode === 'vol') {
+    ctx.fillText('VOL', G.padL + G.plotW + 7, G.subT + 4);
+    ctx.fillText(fmtVol(maxVol), G.padL + G.plotW + 7, G.subT + 16);
+  } else if (S.subMode === 'macd') {
+    ctx.fillText('MACD', G.padL + G.plotW + 7, G.subT + 4);
+    const hv = ind?.summary?.macdH;
+    ctx.fillStyle = (hv || 0) >= 0 ? COL.up : COL.dn;
+    ctx.fillText(hv != null ? hv.toFixed(2) : '--', G.padL + G.plotW + 7, G.subT + 16);
+  } else {
+    ctx.fillText('RSI14', G.padL + G.plotW + 7, G.subT + 4);
+    const rv = ind?.summary?.rsi;
+    ctx.fillStyle = COL.gold;
+    ctx.fillText(rv != null ? rv.toFixed(1) : '--', G.padL + G.plotW + 7, G.subT + 16);
+  }
+
+  // --- Magnetic Crosshair Overlay ---
+  if (S.crossAlpha > 0.01 && snapIdx >= 0) {
+    const sx = Math.round(iToX(snapIdx)) + 0.5;
+    const cy = clamp(S.crossY, G.padT, G.subT + G.subH);
+    const sy = Math.round(cy) + 0.5;
+
+    if (snapIdx !== S.crossIdx && S.crossOn) {
+      S.crossIdx = snapIdx;
+      SFX.ratchet();
+      updateCrossHUD(bars[snapIdx], snapIdx, sx > G.padL + G.plotW * 0.5 ? 'left' : 'right');
+    }
+
+    ctx.save(); ctx.globalAlpha = S.crossAlpha;
+    ctx.strokeStyle = 'rgba(238,242,248,0.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(sx, G.padT); ctx.lineTo(sx, G.subT + G.subH);
+    ctx.moveTo(G.padL, sy); ctx.lineTo(G.padL + G.plotW, sy); ctx.stroke(); ctx.setLineDash([]);
+
+    const cb = snapIdx === n - 1 ? S.liveAnim : bars[snapIdx];
+    const ccy = pToY(cb.c);
+    if (ccy >= G.padT && ccy <= G.padT + G.mainH) {
+      ctx.beginPath(); ctx.arc(sx, ccy, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = COL.gold; ctx.fill(); ctx.strokeStyle = COL.bg; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    if (cy <= G.padT + G.mainH) axisPill(cy, fmtPx(yToP(cy)), '#1E2636', COL.fg, 'rgba(227,192,125,0.48)');
+
+    const tLbl = fmtT(bars[snapIdx].ts, S.tf);
+    ctx.font = '600 10px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';
+    const tw = ctx.measureText(tLbl).width + 14;
+    const tx = clamp(sx - tw / 2, G.padL, G.padL + G.plotW - tw);
+    roundRect(ctx, tx, cH - G.timeH + 2, tw, G.timeH - 4, 5);
+    ctx.fillStyle = '#1E2636'; ctx.fill(); ctx.strokeStyle = 'rgba(227,192,125,0.44)'; ctx.stroke();
+    ctx.fillStyle = COL.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tLbl, tx + tw / 2, cH - G.timeH / 2 + 0.5);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(drawFrame);
+}
+
+function updateCrossHUD(bar, idx, side) {
+  const hud = $('cross-hud');
+  if (!S.crossOn || !bar) { hud.classList.remove('show'); return; }
+  hud.classList.add('show');
+  hud.classList.toggle('right-side', side === 'right');
+  const chg = ((bar.c - bar.o) / bar.o) * 100;
+  const amp = ((bar.h - bar.l) / bar.l) * 100;
+  const col = chg >= 0 ? 'var(--up)' : 'var(--dn)';
+  const vMa = S.indCache[S.tf]?.volMa20?.[idx];
+  $('ch-t').textContent = fmtT(bar.ts, S.tf);
+  $('ch-chg').textContent = fmtPct(chg); $('ch-chg').style.color = col;
+  $('ch-o').textContent = fmtPx(bar.o); $('ch-h').textContent = fmtPx(bar.h);
+  $('ch-l').textContent = fmtPx(bar.l); $('ch-c').textContent = fmtPx(bar.c); $('ch-c').style.color = col;
+  $('ch-v').textContent = fmtVol(bar.v) + (vMa && bar.v > 2 * vMa ? ' ▲' : '');
+  $('ch-amp').textContent = amp.toFixed(2) + '%';
+}
+
+// ============================================================================
+// 11. Gestures: Inertial Pan, Pinch/Wheel Zoom, Magnetic Crosshair, Drawers
+// ============================================================================
+function hitLevel(y) {
+  const G = getGeo();
+  if (!S.inds.sr || y < G.padT || y > G.padT + G.mainH) return null;
+  const span = Math.max(0.01, S.yMax - S.yMin);
+  let best = null, bd = 11;
+  for (const lv of S.levels) {
+    const ly = G.padT + (1 - (lv.price - S.yMin) / span) * G.mainH;
+    const d = Math.abs(y - ly);
+    if (d < bd) { bd = d; best = lv.key; }
+  }
+  return best;
+}
+
+function resetView() {
+  const n = (S.bars[S.tf] || []).length;
+  if (!n) return;
+  SFX.click();
+  S.visCount = cW < 520 ? 64 : 90;
+  S.targetViewEnd = n - 0.35;
+  S.velBars = 0;
+}
+
+// Mouse Input
+let mLastX = 0, mLastT = 0;
+canvas.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  S.isDragging = true; S.targetViewEnd = null; S.velBars = 0;
+  mLastX = e.clientX; mLastT = performance.now();
+  canvas.style.cursor = 'grabbing';
+});
+window.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top, G = getGeo();
+  if (S.isDragging) {
+    const dx = e.clientX - mLastX, now = performance.now(), n = (S.bars[S.tf] || []).length;
+    const { minEnd, maxEnd } = viewBounds(n);
+    const db = -dx / (G.plotW / S.visCount);
+    const damp = ((S.viewEnd < minEnd && db < 0) || (S.viewEnd > maxEnd && db > 0)) ? 0.34 : 1;
+    S.viewEnd += db * damp;
+    S.velBars = S.velBars * 0.45 + (db * damp * (16.6 / Math.max(8, now - mLastT))) * 0.55;
+    mLastX = e.clientX; mLastT = now;
+  }
+  if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+    S.crossOn = true; S.crossTX = x; S.crossTY = y;
+    if (!S.isDragging) {
+      const h = hitLevel(y);
+      if (h !== S.hoveredLevel) { S.hoveredLevel = h; syncLvlCards(); }
+    }
+  }
+});
+window.addEventListener('mouseup', () => { if (S.isDragging) { S.isDragging = false; canvas.style.cursor = 'crosshair'; } });
+canvas.addEventListener('mouseleave', () => {
+  if (!S.isDragging) {
+    S.crossOn = false; S.crossIdx = -1; updateCrossHUD(null, -1);
+    if (S.hoveredLevel) { S.hoveredLevel = null; syncLvlCards(); }
+  }
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, G = getGeo(), n = (S.bars[S.tf] || []).length;
+  const ratio = clamp((x - G.padL) / G.plotW, 0, 1);
+  const anchor = (S.viewEnd - S.visCount) + ratio * S.visCount;
+  S.visCount = clamp(S.visCount * Math.exp(e.deltaY * 0.0014), 22, Math.min(220, Math.max(30, n)));
+  S.viewEnd = anchor + (1 - ratio) * S.visCount;
+  S.targetViewEnd = null; S.velBars = 0;
+}, { passive: false });
+canvas.addEventListener('dblclick', resetView);
+
+// Touch Input (Pan + Pinch + Long-Press Crosshair + Double-Tap Reset)
+const tc = { mode: 'none', sx: 0, sy: 0, lx: 0, lt: 0, moved: false, pDist: 0, pVis: 78, pAnchor: 0, pRatio: 0.5, lp: null, lastTap: 0 };
+canvas.addEventListener('touchstart', e => {
+  const rect = canvas.getBoundingClientRect(), G = getGeo();
+  clearTimeout(tc.lp); clearTimeout(S.crossTimer);
+  S.targetViewEnd = null;
+  if (e.touches.length === 2) {
+    e.preventDefault(); S.isPinching = true; S.isDragging = false; S.velBars = 0; tc.mode = 'pinch';
+    const a = e.touches[0], b = e.touches[1];
+    tc.pDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+    tc.pVis = S.visCount;
+    tc.pRatio = clamp((((a.clientX + b.clientX) / 2) - rect.left - G.padL) / G.plotW, 0, 1);
+    tc.pAnchor = (S.viewEnd - S.visCount) + tc.pRatio * S.visCount;
+    return;
+  }
+  if (e.touches.length === 1) {
+    const t = e.touches[0], x = t.clientX - rect.left, y = t.clientY - rect.top;
+    tc.mode = 'pan'; tc.sx = tc.lx = x; tc.sy = y; tc.lt = performance.now(); tc.moved = false;
+    S.isDragging = true; S.velBars = 0;
+    tc.lp = setTimeout(() => {
+      if (!tc.moved && tc.mode === 'pan') {
+        tc.mode = 'cross'; S.isDragging = false; S.crossOn = true;
+        S.crossTX = S.crossX = x; S.crossTY = S.crossY = y; S.crossIdx = -1;
+        SFX.click();
+      }
+    }, 200);
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  const rect = canvas.getBoundingClientRect(), G = getGeo(), n = (S.bars[S.tf] || []).length;
+  if (e.touches.length === 2 && tc.mode === 'pinch') {
+    e.preventDefault();
+    const a = e.touches[0], b = e.touches[1], d = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+    if (tc.pDist > 10) {
+      S.visCount = clamp(tc.pVis * (tc.pDist / Math.max(10, d)), 22, Math.min(220, Math.max(30, n)));
+      S.viewEnd = tc.pAnchor + (1 - tc.pRatio) * S.visCount;
+    }
+    return;
+  }
+  if (e.touches.length === 1) {
+    e.preventDefault();
+    const t = e.touches[0], x = t.clientX - rect.left, y = t.clientY - rect.top;
+    if (Math.hypot(x - tc.sx, y - tc.sy) > 6) { tc.moved = true; clearTimeout(tc.lp); }
+    if (tc.mode === 'cross') { S.crossOn = true; S.crossTX = x; S.crossTY = y; return; }
+    if (tc.mode === 'pan') {
+      if (S.crossOn && tc.moved) { S.crossOn = false; S.crossIdx = -1; updateCrossHUD(null, -1); }
+      const dx = x - tc.lx, now = performance.now(), { minEnd, maxEnd } = viewBounds(n);
+      const db = -dx / (G.plotW / S.visCount);
+      const damp = ((S.viewEnd < minEnd && db < 0) || (S.viewEnd > maxEnd && db > 0)) ? 0.34 : 1;
+      S.viewEnd += db * damp;
+      S.velBars = S.velBars * 0.4 + (db * damp * (16.6 / Math.max(8, now - tc.lt))) * 0.6;
+      tc.lx = x; tc.lt = now;
+    }
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', e => {
+  clearTimeout(tc.lp);
+  if (e.touches.length === 0) {
+    const now = performance.now();
+    if (!tc.moved && tc.mode === 'pan') {
+      if (now - tc.lastTap < 280) { resetView(); tc.lastTap = 0; }
+      else {
+        tc.lastTap = now;
+        const hit = hitLevel(tc.sy);
+        if (hit) { S.pinnedLevel = S.pinnedLevel === hit ? null : hit; S.scanWave = { key: hit, start: now }; syncLvlCards(); SFX.click(); }
+        else if (S.crossOn) { S.crossOn = false; S.crossIdx = -1; updateCrossHUD(null, -1); }
+        else {
+          S.crossOn = true; S.crossTX = S.crossX = tc.sx; S.crossTY = S.crossY = tc.sy; S.crossIdx = -1;
+          S.crossTimer = setTimeout(() => { S.crossOn = false; S.crossIdx = -1; updateCrossHUD(null, -1); }, 3600);
+        }
+      }
+    } else if (tc.mode === 'cross') {
+      S.crossTimer = setTimeout(() => { S.crossOn = false; S.crossIdx = -1; updateCrossHUD(null, -1); }, 1500);
+    }
+    S.isDragging = false; S.isPinching = false; tc.mode = 'none';
+  }
+});
+
+// iPad Sidebar Drag Resize + Collapse
+const resizer = $('side-resizer'), dash = $('dashboard');
+let sideDrag = false;
+resizer.addEventListener('mousedown', e => { sideDrag = true; resizer.classList.add('dragging'); e.preventDefault(); });
+window.addEventListener('mousemove', e => {
+  if (!sideDrag) return;
+  const w = clamp(window.innerWidth - e.clientX, 250, 440);
+  dash.style.width = w + 'px';
+});
+window.addEventListener('mouseup', () => { if (sideDrag) { sideDrag = false; resizer.classList.remove('dragging'); } });
+
+$('side-toggle').addEventListener('click', () => {
+  SFX.click();
+  const collapsed = dash.classList.toggle('collapsed');
+  resizer.classList.toggle('collapsed', collapsed);
+  $('side-toggle').classList.toggle('on', !collapsed);
+});
+
+// Mobile 3-Detent Spring Bottom Drawer (0: Collapsed 48px | 1: Half 46dvh | 2: Full 82dvh)
+let detent = 0, dhStartY = 0, dhStartH = 48, dhMoved = false;
+function setDetent(d) {
+  detent = clamp(d, 0, 2);
+  dash.style.height = '';
+  dash.classList.remove('detent-0', 'detent-1', 'detent-2');
+  dash.classList.add('detent-' + detent);
+  $('dh-hint').textContent = detent === 0 ? '上拉仪表盘 · 盘口 / 指标 / 剧本' : (detent === 1 ? '继续上拉全展 / 下拉收起' : '下拉收起看板');
+}
+const dh = $('drawer-handle');
+dh.addEventListener('touchstart', e => {
+  if (window.innerWidth >= 860) return;
+  dhStartY = e.touches[0].clientY;
+  dhStartH = dash.getBoundingClientRect().height;
+  dhMoved = false;
+  dash.classList.add('dragging');
+}, { passive: true });
+dh.addEventListener('touchmove', e => {
+  if (window.innerWidth >= 860) return;
+  const dy = dhStartY - e.touches[0].clientY;
+  if (Math.abs(dy) > 5) dhMoved = true;
+  const h = clamp(dhStartH + dy, 48, window.innerHeight * 0.85);
+  dash.style.height = h + 'px';
+}, { passive: true });
+dh.addEventListener('touchend', () => {
+  if (window.innerWidth >= 860) return;
+  dash.classList.remove('dragging');
+  if (!dhMoved) { setDetent((detent + 1) % 3); SFX.click(); return; }
+  const ratio = dash.getBoundingClientRect().height / window.innerHeight;
+  setDetent(ratio < 0.25 ? 0 : (ratio < 0.64 ? 1 : 2));
+  SFX.click();
+});
+dh.addEventListener('click', () => { if (window.innerWidth < 860 && !dhMoved) { setDetent((detent + 1) % 3); SFX.click(); } });
+
+// ============================================================================
+// 12. Wire All Controls & Boot Sequence
+// ============================================================================
+// Timeframe Switcher
+document.querySelectorAll('#tf-group .cap-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tf = btn.dataset.tf;
+    if (tf === S.tf) return;
+    SFX.click();
+    document.querySelectorAll('#tf-group .cap-btn').forEach(b => b.classList.toggle('active', b === btn));
+    updateSlider('#tf-group .cap-btn.active', '#tf-slider', 2);
+    S.tf = tf; S.pinnedLevel = null; S.hoveredLevel = null; S.crossOn = false; S.crossIdx = -1;
+    S.liveAnim.ready = false; S.yInit = false;
+    updateCrossHUD(null, -1);
+
+    const arr = S.bars[tf] || [];
+    S.visCount = cW < 520 ? 64 : 90;
+    S.viewEnd = Math.max(0, arr.length - 0.35);
+    S.velBars = 0; S.enterStart = performance.now();
+    computeTfIndicators(tf);
+    renderLevelsAndScenarios();
+    if (S.activeSource) {
+      $('top-progress').classList.add('on');
+      fetchCandlesRest(S.activeSource, tf, 220).then(b => {
+        if (b && b.length > 25) {
+          S.bars[tf] = b; S.viewEnd = b.length - 0.35;
+          computeTfIndicators(tf); renderLevelsAndScenarios(); saveCache();
+        }
+      }).finally(() => setTimeout(() => $('top-progress').classList.remove('on'), 180));
+    }
+  });
+});
+
+// Indicator Toggles
+document.querySelectorAll('.ind-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    const k = btn.dataset.ind;
+    S.inds[k] = !S.inds[k];
+    btn.classList.toggle('on', S.inds[k]);
+  });
+});
+
+// Sub-chart Mode Switcher
+document.querySelectorAll('#sub-switcher .sub-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const m = btn.dataset.sub;
+    if (m === S.subMode) return;
+    SFX.click();
+    document.querySelectorAll('#sub-switcher .sub-btn').forEach(b => b.classList.toggle('active', b === btn));
+    updateSlider('#sub-switcher .sub-btn.active', '#sub-slider', 2);
+    S.subMode = m; S.subAlpha = 0.15;
+  });
+});
+
+// Dashboard Tabs
+document.querySelectorAll('#dash-tabs .dtab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    SFX.click();
+    S.activeTab = btn.dataset.tab;
+    document.querySelectorAll('#dash-tabs .dtab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + S.activeTab));
+    updateSlider('#dash-tabs .dtab-btn.active', '#tab-slider', 3);
+    if (window.innerWidth < 860 && detent === 0) setDetent(1);
+  });
+});
+
+// Network Modal, Custom Proxy, SFX, Force Refresh
+$('net-btn').addEventListener('click', () => { SFX.click(); $('net-modal').classList.toggle('open'); renderNetModal(); });
+$('nm-close').addEventListener('click', () => $('net-modal').classList.remove('open'));
+$('re-race-btn').addEventListener('click', () => { SFX.click(); runSourceRace(true); });
+$('proxy-save').addEventListener('click', () => {
+  SFX.click();
+  S.customProxy = $('proxy-input').value.trim().replace(/\/+$/, '');
+  try { localStorage.setItem(PROXY_KEY, S.customProxy); } catch (_) {}
+  $('net-modal').classList.remove('open');
+  runSourceRace(true);
+});
+$('sfx-btn').addEventListener('click', () => {
+  SFX.enabled = !SFX.enabled;
+  $('sfx-btn').classList.toggle('on', SFX.enabled);
+  $('sfx-ico').innerHTML = SFX.enabled
+    ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+    : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+  if (SFX.enabled) SFX.click();
+});
+$('force-btn').addEventListener('click', () => { SFX.click(); runSourceRace(true); });
+$('reset-view').addEventListener('click', resetView);
+['rk-loss', 'rk-entry', 'rk-stop'].forEach(id => $(id).addEventListener('input', recalcRisk));
+window.addEventListener('online', () => runSourceRace(false));
+
+// Bootstrap (0ms Instant Render + Parallel 5-Source Race + WS)
+loadInitialData();
+TFS.forEach(tf => computeTfIndicators(tf));
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resizeCanvas).observe($('chart-stage'));
+
+const initArr = S.bars[S.tf] || [];
+S.visCount = cW < 520 ? 64 : 90;
+S.viewEnd = Math.max(0, initArr.length - 0.35);
+applyTicker(S.ticker);
+renderOrderbook();
+renderTrades(false);
+renderLevelsAndScenarios();
+tickFundingCountdown();
+setInterval(tickFundingCountdown, 1000);
+requestAnimationFrame(drawFrame);
+
+// Start 5-source parallel race (1.8s circuit-breaker) & WS streaming
+runSourceRace(true);
+})();
+</script>
+</body>
+</html>
